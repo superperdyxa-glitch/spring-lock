@@ -1,0 +1,29 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:spring_fread_bear_bloody_boots",
+                                               "menu_category":  {
+                                                                     "category":  "equipment"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:spring_fread_bear_bloody_boots",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.spring_fread_bear_bloody_boots"
+                                                                         },
+                                              "minecraft:wearable":  {
+                                                                         "slot":  "slot.armor.feet",
+                                                                         "protection":  2
+                                                                     },
+                                              "minecraft:durability":  {
+                                                                           "max_durability":  1300
+                                                                       },
+                                              "minecraft:enchantable":  {
+                                                                            "slot":  "armor_feet",
+                                                                            "value":  9
+                                                                        },
+                                              "minecraft:rarity":  "rare"
+                                          }
+                       }
+}
