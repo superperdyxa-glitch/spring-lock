@@ -1,0 +1,263 @@
+{
+    "namespace": "hud",
+
+    "sb_mask1_1": {
+        "type": "image",
+        "texture": "textures/ui/mask1frame1",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask1.1')"
+    },
+    "sb_mask1_2": {
+        "type": "image",
+        "texture": "textures/ui/mask1frame4",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask1.2')"
+    },
+    "sb_mask1_3": {
+        "type": "image",
+        "texture": "textures/ui/mask1frame2",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask1.3')"
+    },
+    "sb_mask1_4": {
+        "type": "image",
+        "texture": "textures/ui/mask1frame3",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask1.4')"
+    },
+
+    "sb_mask2_1": {
+        "type": "image",
+        "texture": "textures/ui/mask2frame2",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask2.1')"
+    },
+    "sb_mask2_2": {
+        "type": "image",
+        "texture": "textures/ui/mask2frame1",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask2.2')"
+    },
+    "sb_mask2_3": {
+        "type": "image",
+        "texture": "textures/ui/mask2frame3",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask2.3')"
+    },
+    "sb_mask2_4": {
+        "type": "image",
+        "texture": "textures/ui/mask2frame4",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask2.4')"
+    },
+    "sb_mask2_5": {
+        "type": "image",
+        "texture": "textures/ui/mask2frame5",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask2.5')"
+    },
+
+    "sb_mask3_1": {
+        "type": "image",
+        "texture": "textures/ui/mask3frame1",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask3.1')"
+    },
+    "sb_mask3_2": {
+        "type": "image",
+        "texture": "textures/ui/mask3frame4",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask3.2')"
+    },
+    "sb_mask3_3": {
+        "type": "image",
+        "texture": "textures/ui/mask3frame2",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask3.3')"
+    },
+    "sb_mask3_4": {
+        "type": "image",
+        "texture": "textures/ui/mask3frame3",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask3.4')"
+    },
+
+    "sb_mask4_1": {
+        "type": "image",
+        "texture": "textures/ui/overlayuiforbear",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask4.1')"
+    },
+    "sb_mask4_2": {
+        "type": "image",
+        "texture": "textures/ui/overlayuiforbear2",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask4.2')"
+    },
+    "sb_mask5_1": {
+        "type": "image",
+        "texture": "textures/ui/overlayuiforbloodybear",
+        "size": ["100%", "100%"],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 5,
+        "$atext": "$actionbar_text",
+        "visible": "($atext = 'springbonnie.mask5.1')"
+    },
+
+    "sb_mask1_1_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask1_1" } }
+    },
+    "sb_mask1_2_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask1_2" } }
+    },
+    "sb_mask1_3_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask1_3" } }
+    },
+    "sb_mask1_4_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask1_4" } }
+    },
+    "sb_mask2_1_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask2_1" } }
+    },
+    "sb_mask2_2_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask2_2" } }
+    },
+    "sb_mask2_3_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask2_3" } }
+    },
+    "sb_mask2_4_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask2_4" } }
+    },
+    "sb_mask2_5_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask2_5" } }
+    },
+    "sb_mask3_1_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask3_1" } }
+    },
+    "sb_mask3_2_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask3_2" } }
+    },
+    "sb_mask3_3_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask3_3" } }
+    },
+    "sb_mask3_4_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask3_4" } }
+    },
+    "sb_mask4_1_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask4_1" } }
+    },
+    "sb_mask4_2_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask4_2" } }
+    },
+    "sb_mask5_1_factory": {
+        "type": "panel",
+        "factory": { "name": "hud_actionbar_text_factory", "control_ids": { "hud_actionbar_text": "hud.sb_mask5_1" } }
+    },
+
+    "root_panel": {
+        "modifications": [
+            {
+                "array_name": "controls",
+                "operation": "insert_back",
+                "value": [
+                    { "hud.sb_mask1_1_factory": {} },
+                    { "hud.sb_mask1_2_factory": {} },
+                    { "hud.sb_mask1_3_factory": {} },
+                    { "hud.sb_mask1_4_factory": {} },
+                    { "hud.sb_mask2_1_factory": {} },
+                    { "hud.sb_mask2_2_factory": {} },
+                    { "hud.sb_mask2_3_factory": {} },
+                    { "hud.sb_mask2_4_factory": {} },
+                    { "hud.sb_mask2_5_factory": {} },
+                    { "hud.sb_mask3_1_factory": {} },
+                    { "hud.sb_mask3_2_factory": {} },
+                    { "hud.sb_mask3_3_factory": {} },
+                    { "hud.sb_mask3_4_factory": {} },
+                    { "hud.sb_mask4_1_factory": {} },
+                    { "hud.sb_mask4_2_factory": {} },
+                    { "hud.sb_mask5_1_factory": {} }
+                ]
+            }
+        ]
+    },
+
+    "hud_actionbar_text": {
+        "visible": false
+    }
+}
