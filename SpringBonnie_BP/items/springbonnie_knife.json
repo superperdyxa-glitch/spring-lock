@@ -1,0 +1,27 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:knife",
+                                               "menu_category":  {
+                                                                     "category":  "equipment"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:knife",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.knife"
+                                                                         },
+                                              "minecraft:durability":  {
+                                                                           "max_durability":  227
+                                                                       },
+                                              "minecraft:damage":  7,
+                                              "minecraft:hand_equipped":  true,
+                                              "minecraft:rarity":  "epic",
+                                              "minecraft:enchantable":  {
+                                                                            "slot":  "sword",
+                                                                            "value":  14
+                                                                        }
+                                          }
+                       }
+}
