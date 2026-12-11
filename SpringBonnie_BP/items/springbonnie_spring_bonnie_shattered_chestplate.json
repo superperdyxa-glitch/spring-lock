@@ -23,7 +23,13 @@
                                                                             "slot":  "armor_torso",
                                                                             "value":  9
                                                                         },
-                                              "minecraft:rarity":  "common"
+                                              "minecraft:rarity":  "common",
+                                              "minecraft:max_stack_size":  1,
+                                              "minecraft:tags":  {
+                                                                     "tags":  [
+                                                                                  "minecraft:is_armor"
+                                                                              ]
+                                                                 }
                                           }
                        }
 }
