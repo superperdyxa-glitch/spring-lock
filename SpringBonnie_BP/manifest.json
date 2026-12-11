@@ -1,0 +1,42 @@
+﻿{
+    "format_version": 3,
+    "header": {
+        "name": "pack.name",
+        "description": "pack.description",
+        "uuid": "4e2e60c8-9f91-4339-8825-185d28a092a2",
+        "version": "1.0.0",
+        "min_engine_version": "1.26.60"
+    },
+    "modules": [
+        {
+            "type": "data",
+            "uuid": "81fe97cc-d5b8-4943-afb8-d8dfab87aba8",
+            "version": "1.0.0"
+        },
+        {
+            "type": "script",
+            "language": "javascript",
+            "entry": "scripts/main.js",
+            "uuid": "b6f2c1d4-7a53-4e88-9c21-5d0a1e7f3b92",
+            "version": "1.0.0"
+        }
+    ],
+    "dependencies": [
+        {
+            "uuid": "f0834a7a-8f23-4924-9e43-6605ffb3b067",
+            "version": "1.0.0"
+        },
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.11.0"
+        },
+        {
+            "module_name": "@minecraft/server-ui",
+            "version": "2.3.0"
+        }
+    ],
+    "metadata": {
+        "authors": ["Twelve._.YT"],
+        "product_type": "addon"
+    }
+}
