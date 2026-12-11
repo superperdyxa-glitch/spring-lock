@@ -1,0 +1,20 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:fred_bear_entity_spawn_egg",
+                                               "menu_category":  {
+                                                                     "category":  "nature"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:fred_bear_entity_spawn_egg",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.fred_bear_entity_spawn_egg"
+                                                                         },
+                                              "minecraft:entity_placer":  {
+                                                                              "entity":  "springbonnie:fred_bear_entity"
+                                                                          }
+                                          }
+                       }
+}
