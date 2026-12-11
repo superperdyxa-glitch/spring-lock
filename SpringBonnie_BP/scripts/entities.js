@@ -53,7 +53,7 @@ function nearestPlayer(from, dimension, maxDist) {
   return best;
 }
 
-function tick() {
+function tickInner() {
   let entities = [];
   try {
     entities = world.getEntities({ families: ["springbonnie"] });
@@ -229,5 +229,15 @@ function onUseOn(ev) {
     void slot;
   } catch {
     /* ignore */
+  }
+}
+
+
+// Wrapper: an error in one tick must not stop the whole loop
+function tick() {
+  try {
+    tickInner();
+  } catch (e) {
+    console.error("[SpringBonnie] tick error: " + e);
   }
 }
