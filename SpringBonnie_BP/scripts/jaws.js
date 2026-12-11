@@ -67,7 +67,7 @@ function isSurvival(player) {
   }
 }
 
-function tick() {
+function tickInner() {
   for (const p of world.getAllPlayers()) {
     if (!p.isValid) continue;
 
@@ -161,5 +161,15 @@ function onDie(ev) {
     S.cmd(dead, "stopsound @a * springbonnie.bonniesongbroken");
   } catch {
     /* ignore */
+  }
+}
+
+
+// Wrapper: an error in one tick must not stop the whole loop
+function tick() {
+  try {
+    tickInner();
+  } catch (e) {
+    console.error("[SpringBonnie] tick error: " + e);
   }
 }
