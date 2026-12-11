@@ -4,18 +4,21 @@
                                  "description":  {
                                                      "identifier":  "springbonnie:spring_bonnie_shattered_helmet",
                                                      "materials":  {
-                                                                       "default":  "entity_alphatest",
-                                                                       "enchanted":  "entity_alphatest"
+                                                                       "default":  "armor",
+                                                                       "enchanted":  "armor_enchanted"
                                                                    },
                                                      "textures":  {
                                                                       "default":  "textures/item/spring_bonnie_txtr",
-                                                                      "enchanted":  "textures/misc/enchanted_item_glint"
+                                                                      "enchanted":  "textures/misc/enchanted_actor_glint"
                                                                   },
                                                      "geometry":  {
                                                                       "default":  "geometry.spring_bonnie_armor"
                                                                   },
+                                                     "scripts":  {
+                                                                     "parent_setup":  "variable.helmet_layer_visible = 0.0; variable.chest_layer_visible = 0.0; variable.leg_layer_visible = 0.0; variable.boot_layer_visible = 0.0;"
+                                                                 },
                                                      "render_controllers":  [
-                                                                                "controller.render.springbonnie_armor"
+                                                                                "controller.render.armor"
                                                                             ]
                                                  }
                              }
