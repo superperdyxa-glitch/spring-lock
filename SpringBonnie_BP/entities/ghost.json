@@ -1,0 +1,125 @@
+{
+    "format_version": "1.21.60",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "springbonnie:ghost",
+            "is_spawnable": true,
+            "is_summonable": true,
+            "is_experimental": false
+        },
+        "component_groups": {},
+        "components": {
+            "minecraft:type_family": {
+                "family": ["ghost", "springbonnie", "monster", "mob"]
+            },
+            "minecraft:health": {
+                "value": 10,
+                "max": 10
+            },
+            "minecraft:attack": {
+                "damage": 2
+            },
+            "minecraft:movement": {
+                "value": 0.2
+            },
+            "minecraft:follow_range": {
+                "value": 16
+            },
+            "minecraft:fire_immune": {},
+            "minecraft:navigation.walk": {
+                "can_path_over_water": true,
+                "avoid_damage_blocks": true,
+                "can_pass_doors": true,
+                "can_open_doors": false,
+                "avoid_sun": false,
+                "walk_target_max_dist": 16
+            },
+            "minecraft:jump.static": {},
+            "minecraft:collision_box": {
+                "width": 0.6,
+                "height": 1.8
+            },
+            "minecraft:physics": {},
+            "minecraft:pushable": {
+                "is_pushable": false,
+                "is_pushable_by_piston": false
+            },
+            "minecraft:nameable": {},
+            "minecraft:breathable": {
+                "total_supply": 15,
+                "suffocate_time": -1,
+                "inhale_time": 3.75,
+                "generate_bubbles": false
+            },
+            "minecraft:damage_sensor": [
+                { "cause": ["in_fire"], "deals_damage": false },
+                { "cause": ["fire"], "deals_damage": false },
+                { "cause": ["lava"], "deals_damage": false },
+                { "cause": ["fall"], "deals_damage": false },
+                { "cause": ["cactus"], "deals_damage": false },
+                { "cause": ["drown"], "deals_damage": false },
+                { "cause": ["lightning_bolt"], "deals_damage": false },
+                { "cause": ["entity_explosion"], "deals_damage": false },
+                { "cause": ["falling_block"], "deals_damage": false },
+                { "cause": ["anvil"], "deals_damage": false },
+                { "cause": ["projectile"], "deals_damage": false },
+                { "cause": ["entity_attack"], "deals_damage": false },
+                { "cause": ["mob_attack"], "deals_damage": false },
+                { "cause": ["magic"], "deals_damage": false },
+                { "cause": ["thorns"], "deals_damage": false }
+            ],
+            "minecraft:loot": {
+                "table": "loot_tables/empty.json"
+            },
+            "minecraft:behavior.float": {
+                "priority": 5
+            },
+            "minecraft:behavior.nearest_attackable_target": {
+                "priority": 4,
+                "within_radius": 16,
+                "entity_types": [
+                    {
+                        "filters": {
+                            "all_of": [
+                                { "test": "has_equipment", "subject": "other", "domain": "head", "value": "springbonnie:spring_bonnie_helmet" },
+                                { "test": "has_equipment", "subject": "other", "domain": "chest", "value": "springbonnie:spring_bonnie_chestplate" },
+                                { "test": "has_equipment", "subject": "other", "domain": "legs", "value": "springbonnie:spring_bonnie_leggings" },
+                                { "test": "has_equipment", "subject": "other", "domain": "feet", "value": "springbonnie:spring_bonnie_boots" }
+                            ]
+                        },
+                        "max_dist": 16
+                    },
+                    {
+                        "filters": {
+                            "all_of": [
+                                { "test": "has_equipment", "subject": "other", "domain": "head", "value": "springbonnie:spring_bonnie_shattered_helmet" },
+                                { "test": "has_equipment", "subject": "other", "domain": "chest", "value": "springbonnie:spring_bonnie_shattered_chestplate" },
+                                { "test": "has_equipment", "subject": "other", "domain": "legs", "value": "springbonnie:spring_bonnie_shattered_leggings" },
+                                { "test": "has_equipment", "subject": "other", "domain": "feet", "value": "springbonnie:spring_bonnie_shattered_boots" }
+                            ]
+                        },
+                        "max_dist": 16
+                    }
+                ]
+            },
+            "minecraft:behavior.melee_attack": {
+                "priority": 2,
+                "speed_multiplier": 1.2,
+                "track_target": true,
+                "require_complete_path": false
+            },
+            "minecraft:behavior.random_stroll": {
+                "priority": 6,
+                "speed_multiplier": 0.8
+            },
+            "minecraft:behavior.look_at_player": {
+                "priority": 7,
+                "look_distance": 8
+            },
+            "minecraft:behavior.random_look_around": {
+                "priority": 8
+            }
+        },
+        "events": {}
+    }
+}
