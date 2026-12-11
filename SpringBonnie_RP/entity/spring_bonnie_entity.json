@@ -1,0 +1,32 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springbonnie:spring_bonnie_entity",
+            "materials": {
+                "default": "entity_alphatest",
+                "glow": "entity_emissive"
+            },
+            "textures": {
+                "default": "textures/entities/spring_bonnie",
+                "layer": "textures/entities/spring_bonnie_layer"
+            },
+            "geometry": {
+                "default": "geometry.spring_bonnie_entity"
+            },
+            "animations": {
+                "idle": "animation.spring_bonnie_entity.idle",
+                "hiddeninsand": "animation.spring_bonnie_entity.hiddeninsand",
+                "off": "animation.spring_bonnie_entity.off"
+            },
+            "animation_controllers": [
+                "controller.animation.spring_bonnie_entity.general"
+            ],
+            "render_controllers": ["controller.render.springbonnie_entity"],
+            "spawn_egg": {
+                "base_color": "#B25628",
+                "overlay_color": "#FFD36A"
+            }
+        }
+    }
+}
