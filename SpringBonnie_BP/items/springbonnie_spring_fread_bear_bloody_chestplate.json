@@ -1,0 +1,29 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:spring_fread_bear_bloody_chestplate",
+                                               "menu_category":  {
+                                                                     "category":  "equipment"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:spring_fread_bear_bloody_chestplate",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.spring_fread_bear_bloody_chestplate"
+                                                                         },
+                                              "minecraft:wearable":  {
+                                                                         "slot":  "slot.armor.chest",
+                                                                         "protection":  6
+                                                                     },
+                                              "minecraft:durability":  {
+                                                                           "max_durability":  1600
+                                                                       },
+                                              "minecraft:enchantable":  {
+                                                                            "slot":  "armor_torso",
+                                                                            "value":  9
+                                                                        },
+                                              "minecraft:rarity":  "rare"
+                                          }
+                       }
+}
