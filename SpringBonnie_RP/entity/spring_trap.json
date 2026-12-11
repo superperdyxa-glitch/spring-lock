@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springbonnie:spring_trap",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entities/spring_trap"
+            },
+            "geometry": {
+                "default": "geometry.spring_bonnie_entity"
+            },
+            "animations": {
+                "idle": "animation.spring_bonnie_entity.idle",
+                "hiddeninsand": "animation.spring_bonnie_entity.hiddeninsand",
+                "off": "animation.spring_bonnie_entity.off"
+            },
+            "animation_controllers": [
+                "controller.animation.spring_bonnie_entity.general"
+            ],
+            "render_controllers": ["controller.render.springbonnie_entity"],
+            "spawn_egg": {
+                "base_color": "#785261",
+                "overlay_color": "#C8B496"
+            }
+        }
+    }
+}
