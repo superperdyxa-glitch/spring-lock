@@ -1,0 +1,29 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:spring_trap_armor_helmet",
+                                               "menu_category":  {
+                                                                     "category":  "equipment"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:spring_trap_armor_helmet",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.spring_trap_armor_helmet"
+                                                                         },
+                                              "minecraft:wearable":  {
+                                                                         "slot":  "slot.armor.head",
+                                                                         "protection":  2
+                                                                     },
+                                              "minecraft:durability":  {
+                                                                           "max_durability":  275
+                                                                       },
+                                              "minecraft:enchantable":  {
+                                                                            "slot":  "armor_head",
+                                                                            "value":  9
+                                                                        },
+                                              "minecraft:rarity":  "common"
+                                          }
+                       }
+}
