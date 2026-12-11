@@ -1,0 +1,20 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:fred_bear_armor",
+                                               "menu_category":  {
+                                                                     "category":  "items"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:fred_bear_armor",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.fred_bear_armor"
+                                                                         },
+                                              "minecraft:max_stack_size":  1,
+                                              "minecraft:rarity":  "rare",
+                                              "minecraft:glint":  false
+                                          }
+                       }
+}
