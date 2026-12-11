@@ -1,0 +1,29 @@
+{
+    "format_version":  "1.26.60",
+    "minecraft:item":  {
+                           "description":  {
+                                               "identifier":  "springbonnie:spring_trap_armor_leggings",
+                                               "menu_category":  {
+                                                                     "category":  "equipment"
+                                                                 }
+                                           },
+                           "components":  {
+                                              "minecraft:icon":  "springbonnie:spring_trap_armor_leggings",
+                                              "minecraft:display_name":  {
+                                                                             "value":  "item.springbonnie.spring_trap_armor_leggings"
+                                                                         },
+                                              "minecraft:wearable":  {
+                                                                         "slot":  "slot.armor.legs",
+                                                                         "protection":  5
+                                                                     },
+                                              "minecraft:durability":  {
+                                                                           "max_durability":  375
+                                                                       },
+                                              "minecraft:enchantable":  {
+                                                                            "slot":  "armor_legs",
+                                                                            "value":  9
+                                                                        },
+                                              "minecraft:rarity":  "common"
+                                          }
+                       }
+}
