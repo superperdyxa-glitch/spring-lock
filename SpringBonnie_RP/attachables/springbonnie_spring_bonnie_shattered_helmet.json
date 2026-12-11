@@ -1,0 +1,22 @@
+{
+    "format_version":  "1.10.0",
+    "minecraft:attachable":  {
+                                 "description":  {
+                                                     "identifier":  "springbonnie:spring_bonnie_shattered_helmet",
+                                                     "materials":  {
+                                                                       "default":  "entity_alphatest",
+                                                                       "enchanted":  "entity_alphatest"
+                                                                   },
+                                                     "textures":  {
+                                                                      "default":  "textures/item/spring_bonnie_txtr",
+                                                                      "enchanted":  "textures/misc/enchanted_item_glint"
+                                                                  },
+                                                     "geometry":  {
+                                                                      "default":  "geometry.spring_bonnie_armor"
+                                                                  },
+                                                     "render_controllers":  [
+                                                                                "controller.render.springbonnie_armor"
+                                                                            ]
+                                                 }
+                             }
+}
