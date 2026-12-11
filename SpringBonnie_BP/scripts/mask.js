@@ -20,7 +20,7 @@ function headId(player) {
   return a.Head || "minecraft:air";
 }
 
-function tick() {
+function tickInner() {
   for (const p of world.getAllPlayers()) {
     if (!p.isValid) continue;
     const helmet = headId(p);
@@ -81,4 +81,14 @@ function send(player, value) {
 // Возвращает текущий кадр (для отладки и будущих механик)
 export function currentFrame(player) {
   return player.__sbMask || NONE;
+}
+
+
+// Wrapper: an error in one tick must not stop the whole loop
+function tick() {
+  try {
+    tickInner();
+  } catch (e) {
+    console.error("[SpringBonnie] tick error: " + e);
+  }
 }
