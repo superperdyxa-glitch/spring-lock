@@ -1,0 +1,21 @@
+{
+    "format_version": "1.10.0",
+    "render_controllers": {
+        "controller.render.springbonnie_entity": {
+            "geometry": "Geometry.default",
+            "materials": [
+                { "target": "Body", "material": "entity_alphatest" },
+                { "target": "Armor", "material": "entity_alphatest" },
+                { "target": "Equipment", "material": "entity_alphatest" }
+            ],
+            "textures": ["Texture.default"]
+        },
+        "controller.render.springbonnie_entity_glow": {
+            "geometry": "Geometry.default",
+            "materials": [
+                { "target": "Body", "material": "entity_emissive" }
+            ],
+            "textures": ["Texture.default"]
+        }
+    }
+}
