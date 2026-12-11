@@ -1,0 +1,75 @@
+{
+    "format_version": "1.21.60",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "springbonnie:fred_bear_entity",
+            "is_spawnable": true,
+            "is_summonable": true,
+            "is_experimental": false,
+            "properties": {
+                "sb:near": { "type": "bool", "default": false, "client_sync": true },
+                "sb:broken": { "type": "bool", "default": false, "client_sync": true },
+                "sb:anim_trigger": { "type": "bool", "default": false, "client_sync": true }
+            }
+        },
+        "component_groups": {},
+        "components": {
+            "minecraft:type_family": {
+                "family": ["fred_bear", "animatronic", "springbonnie", "mob"]
+            },
+            "minecraft:health": {
+                "value": 100,
+                "max": 100
+            },
+            "minecraft:knockback_resistance": {
+                "value": 1.0
+            },
+            "minecraft:follow_range": {
+                "value": 16
+            },
+            "minecraft:movement": {
+                "value": 0.0
+            },
+            "minecraft:attack": {
+                "damage": 0
+            },
+            "minecraft:collision_box": {
+                "width": 0.6,
+                "height": 1.8
+            },
+            "minecraft:physics": {},
+            "minecraft:pushable": {
+                "is_pushable": false,
+                "is_pushable_by_piston": false
+            },
+            "minecraft:nameable": {},
+            "minecraft:breathable": {
+                "total_supply": 15,
+                "suffocate_time": -1,
+                "inhale_time": 3.75,
+                "generate_bubbles": false
+            },
+            "minecraft:damage_sensor": [
+                {
+                    "cause": ["fall"],
+                    "deals_damage": false
+                },
+                {
+                    "cause": ["cactus"],
+                    "deals_damage": false
+                },
+                {
+                    "cause": ["drown"],
+                    "deals_damage": false
+                }
+            ],
+            "minecraft:loot": {
+                "table": "loot_tables/empty.json"
+            },
+            "minecraft:interact": {
+                "interact_text": "action.interact.spring_bonnie"
+            }
+        },
+        "events": {}
+    }
+}
