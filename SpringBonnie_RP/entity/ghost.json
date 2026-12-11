@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springbonnie:ghost",
+            "materials": {
+                "default": "entity_alphablend"
+            },
+            "textures": {
+                "default": "textures/entities/ghost_child_1",
+                "glow": "textures/entities/ghost_child_glow"
+            },
+            "geometry": {
+                "default": "geometry.ghost_child"
+            },
+            "animations": {
+                "idle": "animation.ghost_child.idle",
+                "walk": "animation.ghost_child.walk"
+            },
+            "animation_controllers": [
+                "controller.animation.ghost.general"
+            ],
+            "render_controllers": ["controller.render.springbonnie_entity"],
+            "spawn_egg": {
+                "base_color": "#E1EBFF",
+                "overlay_color": "#A0B4C8"
+            }
+        }
+    }
+}
