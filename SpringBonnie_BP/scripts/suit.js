@@ -74,7 +74,7 @@ function seconds(ticks) {
   return Math.max(1, Math.ceil(ticks / 20));
 }
 
-function tick() {
+function tickInner() {
   breathTick += 5;
   const doBreath = breathTick >= 90;
   if (doBreath) breathTick = 0;
@@ -143,8 +143,34 @@ function tick() {
     // ---- вода как «получение урона" ----
     if (isInWater(p)) onHurt({ hurtEntity: p, damageSource: { cause: "drown" }, water: true });
 
+    // ---- костюм надет вручную (не через GUI/маску): инициализируем счётчики ----
+    initSuitIfNeeded(p);
+
     // ---- защита костюма от самостоятельного снятия (замена binding_curse) ----
     enforceSuit(p);
+  }
+}
+
+function detectSet(player) {
+  for (const key of Object.keys(S.SETS)) {
+    if (S.fullSetIs(player, S.SETS[key])) return S.SETS[key];
+  }
+  return "";
+}
+
+// Ставит suitOn/suitSet и счётчики, если игрок просто надел полный набор брони
+function initSuitIfNeeded(player) {
+  if (S.getP(player, S.P.suitOn, false)) return;
+  const set = detectSet(player);
+  if (!set) return;
+
+  S.setP(player, S.P.suitOn, true);
+  S.setP(player, S.P.suitSet, set);
+
+  if (set === S.SETS.bonnie || set === S.SETS.shattered) {
+    S.setP(player, S.P.countOffHurt, set === S.SETS.bonnie ? S.randInt(2, 10) : S.randInt(2, 4));
+  } else if (set === S.SETS.fredbear) {
+    S.setP(player, S.P.hurtsFredbear, S.randInt(4, 10));
   }
 }
 
@@ -190,6 +216,8 @@ function onHurt(ev) {
   const p = ev.hurtEntity;
   if (!p || p.typeId !== "minecraft:player") return;
   if (!p.isValid) return;
+
+  initSuitIfNeeded(p);
 
   const set = S.getP(p, S.P.suitSet, "");
   if (!set || !S.getP(p, S.P.suitOn, false)) return;
@@ -357,4 +385,14 @@ export function tryTakeOff(player) {
   for (const key of S.P.springs) S.setP(player, key, false);
   S.setP(player, S.P.springCount, 0);
   return true;
+}
+
+
+// Wrapper: an error in one tick must not stop the whole loop
+function tick() {
+  try {
+    tickInner();
+  } catch (e) {
+    console.error("[SpringBonnie] tick error: " + e);
+  }
 }
