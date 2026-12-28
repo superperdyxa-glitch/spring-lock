@@ -1,0 +1,49 @@
+{
+    "format_version": "1.14.0",
+    "sound_definitions": {
+        "springnight.breathinmask": {
+            "category": "neutral",
+            "sounds": ["sounds/breath"]
+        },
+        "springnight.takeooff": {
+            "category": "neutral",
+            "sounds": ["sounds/takeoffmask"]
+        },
+        "springnight.takeon": {
+            "category": "neutral",
+            "sounds": ["sounds/takeonmask"]
+        },
+        "springnight.breath1": {
+            "category": "neutral",
+            "sounds": ["sounds/breath1"]
+        },
+        "springnight.breath2": {
+            "category": "neutral",
+            "sounds": ["sounds/breath2"]
+        },
+        "springnight.springoff": {
+            "category": "block",
+            "sounds": ["sounds/faf_ootm_sprlck"]
+        },
+        "springnight.bonniesong": {
+            "category": "voice",
+            "sounds": ["sounds/hiddeninthesand"]
+        },
+        "springnight.bonniesongbroken": {
+            "category": "voice",
+            "sounds": ["sounds/hiddeninthesandbroke"]
+        },
+        "springnight.springlockdown": {
+            "category": "neutral",
+            "sounds": ["sounds/spring_lock_down"]
+        },
+        "springnight.fredbearspringlock": {
+            "category": "neutral",
+            "sounds": ["sounds/fredbearspringlock"]
+        },
+        "springnight.fredbearinjaw": {
+            "category": "neutral",
+            "sounds": ["sounds/fredbearinjaw"]
+        }
+    }
+}
