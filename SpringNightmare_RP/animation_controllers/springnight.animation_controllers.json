@@ -1,0 +1,50 @@
+{
+    "format_version": "1.10.0",
+    "animation_controllers": {
+        "controller.animation.springnight.bunny.general": {
+            "initial_state": "default",
+            "states": {
+                "default": {
+                    "blend_transition": 0.2,
+                    "animations": ["idle"],
+                    "transitions": [{ "walking": "query.modified_move_speed > 0.1" }]
+                },
+                "walking": {
+                    "blend_transition": 0.2,
+                    "animations": ["idle"],
+                    "transitions": [{ "default": "query.modified_move_speed <= 0.1" }]
+                }
+            }
+        },
+        "controller.animation.springnight.bear.general": {
+            "initial_state": "default",
+            "states": {
+                "default": {
+                    "blend_transition": 0.2,
+                    "animations": ["idle"],
+                    "transitions": [{ "walking": "query.modified_move_speed > 0.1" }]
+                },
+                "walking": {
+                    "blend_transition": 0.2,
+                    "animations": ["idle"],
+                    "transitions": [{ "default": "query.modified_move_speed <= 0.1" }]
+                }
+            }
+        },
+        "controller.animation.springnight.ghost.general": {
+            "initial_state": "default",
+            "states": {
+                "default": {
+                    "blend_transition": 0.2,
+                    "animations": ["idle"],
+                    "transitions": [{ "walking": "query.modified_move_speed > 0.1" }]
+                },
+                "walking": {
+                    "blend_transition": 0.2,
+                    "animations": ["walk"],
+                    "transitions": [{ "default": "query.modified_move_speed <= 0.1" }]
+                }
+            }
+        }
+    }
+}
