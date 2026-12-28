@@ -1,0 +1,19 @@
+{
+    "format_version": "1.26.60",
+    "minecraft:item": {
+        "description": {
+            "identifier": "springnight:motion_detector",
+            "menu_category": {
+                "category": "equipment"
+            }
+        },
+        "components": {
+            "minecraft:icon": "springnight:motion_detector",
+            "minecraft:display_name": {
+                "value": "item.springnight.motion_detector"
+            },
+            "minecraft:max_stack_size": 1,
+            "minecraft:rarity": "rare"
+        }
+    }
+}
