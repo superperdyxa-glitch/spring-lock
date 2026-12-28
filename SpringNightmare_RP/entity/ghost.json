@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springnight:ghost",
+            "materials": {
+                "default": "entity_alphablend"
+            },
+            "textures": {
+                "default": "textures/entity/ghost_child_1",
+                "glow": "textures/entity/ghost_child_glow"
+            },
+            "geometry": {
+                "default": "geometry.springnight.ghost"
+            },
+            "animations": {
+                "idle": "animation.springnight.ghost.idle",
+                "walk": "animation.springnight.ghost.walk"
+            },
+            "animation_controllers": [
+                "controller.animation.springnight.ghost.general"
+            ],
+            "render_controllers": ["controller.render.springnight.entity_glow"],
+            "spawn_egg": {
+                "base_color": "#E1EBFF",
+                "overlay_color": "#A0B4C8"
+            }
+        }
+    }
+}
