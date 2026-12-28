@@ -146,6 +146,21 @@ function broadcastAnim(player, animName) {
 
 // ---------- Основной цикл ----------
 
+// Вода = пружинная ловушка (SpringLockInWaterProcedure из оригинала).
+// В оригинале разрушение срабатывало КАЖДЫЙ тик, и костюм рвался за 0.3 с -
+// это выглядело багом. В своей версии: раз в WATER_DAMAGE_INTERVAL тиков.
+const WATER_DAMAGE_INTERVAL = 20;
+const waterCd = new Map();
+
+function isInWater(player) {
+  try {
+    const b = player.dimension.getBlock(player.location);
+    return !!b && (b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water");
+  } catch {
+    return false;
+  }
+}
+
 function tickInner() {
   breathTick += TICK_INTERVAL;
   const doBreath = breathTick >= BREATH.cycleTicks;
@@ -156,6 +171,20 @@ function tickInner() {
 
     // костюм надет вручную (не через маску/GUI) - инициализируем счётчики
     initSuitIfNeeded(p);
+
+    // ---- вода: пружинная ловушка срабатывает от купания ----
+    // Логика та же, что и при получении урона (onHurt), но с кулдауном.
+    if (isInWater(p)) {
+      const cd = waterCd.get(p.id) || 0;
+      if (cd <= 0) {
+        onHurt({ hurtEntity: p });
+        waterCd.set(p.id, WATER_DAMAGE_INTERVAL);
+      } else {
+        waterCd.set(p.id, cd - TICK_INTERVAL);
+      }
+    } else if (waterCd.has(p.id)) {
+      waterCd.delete(p.id);
+    }
 
     // ---- дыхание под маской: цикл BREATH.cycleTicks ----
     const helmetSet = HELMETS[headId(p)];
