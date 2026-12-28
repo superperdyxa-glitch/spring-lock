@@ -1,42 +1,102 @@
 {
-    "resource_pack_name": "springnight",
-    "texture_name": "atlas.items",
-    "texture_data": {
-        "springnight:spring_bonnie_helmet": { "textures": "textures/item/spring_bonnie_helmet" },
-        "springnight:spring_bonnie_chestplate": { "textures": "textures/item/spring_bonnie_chestplate" },
-        "springnight:spring_bonnie_leggings": { "textures": "textures/item/spring_bonnie_leggins" },
-        "springnight:spring_bonnie_boots": { "textures": "textures/item/spring_bonnie_boots" },
-
-        "springnight:spring_bonnie_shattered_helmet": { "textures": "textures/item/broken_spring_bonnie_helmet" },
-        "springnight:spring_bonnie_shattered_chestplate": { "textures": "textures/item/broken_spring_bonnie_chestplate" },
-        "springnight:spring_bonnie_shattered_leggings": { "textures": "textures/item/broken_spring_bonnie_leggins" },
-        "springnight:spring_bonnie_shattered_boots": { "textures": "textures/item/broken_spring_bonnie_boots" },
-
-        "springnight:spring_trap_armor_helmet": { "textures": "textures/item/springtrap_helmet" },
-        "springnight:spring_trap_armor_chestplate": { "textures": "textures/item/springtrap_chestplate" },
-        "springnight:spring_trap_armor_leggings": { "textures": "textures/item/springtrap__leggins" },
-        "springnight:spring_trap_armor_boots": { "textures": "textures/item/springtrap_boots" },
-
-        "springnight:spring_fread_bear_helmet": { "textures": "textures/item/fredbear_helmet" },
-        "springnight:spring_fread_bear_chestplate": { "textures": "textures/item/fredbear_chestplate" },
-        "springnight:spring_fread_bear_leggings": { "textures": "textures/item/fredbear_leggins" },
-        "springnight:spring_fread_bear_boots": { "textures": "textures/item/fredbear_boots" },
-
-        "springnight:spring_fread_bear_bloody_helmet": { "textures": "textures/item/fredbear_helmet" },
-        "springnight:spring_fread_bear_bloody_chestplate": { "textures": "textures/item/fredbear_chestplate" },
-        "springnight:spring_fread_bear_bloody_leggings": { "textures": "textures/item/fredbear_leggins" },
-        "springnight:spring_fread_bear_bloody_boots": { "textures": "textures/item/fredbear_boots" },
-
-        "springnight:spring_bonnie_armor": { "textures": "textures/item/spring_bonnie_helmet" },
-        "springnight:shattered_spring_bonnie_armor": { "textures": "textures/item/broken_spring_bonnie_helmet" },
-        "springnight:fred_bear_armor": { "textures": "textures/item/fredbear_helmet" },
-
-        "springnight:knife": { "textures": "textures/item/knife" },
-        "springnight:ghost_spawner": { "textures": "textures/item/ghost_icon" },
-
-        "springnight:spring_bonnie_entity_spawn_egg": { "textures": "textures/item/egg_spring_bonnie" },
-        "springnight:fred_bear_entity_spawn_egg": { "textures": "textures/item/egg_fred_bear" },
-        "springnight:ghost_spawn_egg": { "textures": "textures/item/egg_ghost" },
-        "springnight:spring_trap_spawn_egg": { "textures": "textures/item/egg_spring_trap" }
-    }
+    "resource_pack_name":  "springnight",
+    "texture_name":  "atlas.items",
+    "texture_data":  {
+                         "springnight:spring_bonnie_helmet":  {
+                                                                  "textures":  "textures/item/spring_bonnie_helmet"
+                                                              },
+                         "springnight:spring_bonnie_chestplate":  {
+                                                                      "textures":  "textures/item/spring_bonnie_chestplate"
+                                                                  },
+                         "springnight:spring_bonnie_leggings":  {
+                                                                    "textures":  "textures/item/spring_bonnie_leggins"
+                                                                },
+                         "springnight:spring_bonnie_boots":  {
+                                                                 "textures":  "textures/item/spring_bonnie_boots"
+                                                             },
+                         "springnight:spring_bonnie_shattered_helmet":  {
+                                                                            "textures":  "textures/item/broken_spring_bonnie_helmet"
+                                                                        },
+                         "springnight:spring_bonnie_shattered_chestplate":  {
+                                                                                "textures":  "textures/item/broken_spring_bonnie_chestplate"
+                                                                            },
+                         "springnight:spring_bonnie_shattered_leggings":  {
+                                                                              "textures":  "textures/item/broken_spring_bonnie_leggins"
+                                                                          },
+                         "springnight:spring_bonnie_shattered_boots":  {
+                                                                           "textures":  "textures/item/broken_spring_bonnie_boots"
+                                                                       },
+                         "springnight:spring_trap_armor_helmet":  {
+                                                                      "textures":  "textures/item/springtrap_helmet"
+                                                                  },
+                         "springnight:spring_trap_armor_chestplate":  {
+                                                                          "textures":  "textures/item/springtrap_chestplate"
+                                                                      },
+                         "springnight:spring_trap_armor_leggings":  {
+                                                                        "textures":  "textures/item/springtrap__leggins"
+                                                                    },
+                         "springnight:spring_trap_armor_boots":  {
+                                                                     "textures":  "textures/item/springtrap_boots"
+                                                                 },
+                         "springnight:spring_fread_bear_helmet":  {
+                                                                      "textures":  "textures/item/fredbear_helmet"
+                                                                  },
+                         "springnight:spring_fread_bear_chestplate":  {
+                                                                          "textures":  "textures/item/fredbear_chestplate"
+                                                                      },
+                         "springnight:spring_fread_bear_leggings":  {
+                                                                        "textures":  "textures/item/fredbear_leggins"
+                                                                    },
+                         "springnight:spring_fread_bear_boots":  {
+                                                                     "textures":  "textures/item/fredbear_boots"
+                                                                 },
+                         "springnight:spring_fread_bear_bloody_helmet":  {
+                                                                             "textures":  "textures/item/fredbear_helmet"
+                                                                         },
+                         "springnight:spring_fread_bear_bloody_chestplate":  {
+                                                                                 "textures":  "textures/item/fredbear_chestplate"
+                                                                             },
+                         "springnight:spring_fread_bear_bloody_leggings":  {
+                                                                               "textures":  "textures/item/fredbear_leggins"
+                                                                           },
+                         "springnight:spring_fread_bear_bloody_boots":  {
+                                                                            "textures":  "textures/item/fredbear_boots"
+                                                                        },
+                         "springnight:spring_bonnie_armor":  {
+                                                                 "textures":  "textures/item/spring_bonnie_helmet"
+                                                             },
+                         "springnight:shattered_spring_bonnie_armor":  {
+                                                                           "textures":  "textures/item/broken_spring_bonnie_helmet"
+                                                                       },
+                         "springnight:fred_bear_armor":  {
+                                                             "textures":  "textures/item/fredbear_helmet"
+                                                         },
+                         "springnight:knife":  {
+                                                   "textures":  "textures/item/knife"
+                                               },
+                         "springnight:ghost_spawner":  {
+                                                           "textures":  "textures/item/ghost_icon"
+                                                       },
+                         "springnight:spring_bonnie_entity_spawn_egg":  {
+                                                                            "textures":  "textures/item/egg_spring_bonnie"
+                                                                        },
+                         "springnight:fred_bear_entity_spawn_egg":  {
+                                                                        "textures":  "textures/item/egg_fred_bear"
+                                                                    },
+                         "springnight:ghost_spawn_egg":  {
+                                                             "textures":  "textures/item/egg_ghost"
+                                                         },
+                         "springnight:spring_trap_spawn_egg":  {
+                                                                   "textures":  "textures/item/egg_spring_trap"
+                                                               },
+                         "springnight:spring_oil":  {
+                                                        "textures":  "textures/item/springh_bonni_dva"
+                                                    },
+                         "springnight:motion_detector":  {
+                                                             "textures":  "textures/item/fredb6ear2"
+                                                         },
+                         "springnight:music_tape":  {
+                                                        "textures":  "textures/item/springbonnyshtansv3_4"
+                                                    }
+                     }
 }
