@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springnight:spring_trap",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/spring_trap"
+            },
+            "geometry": {
+                "default": "geometry.springnight.bunny"
+            },
+            "animations": {
+                "idle": "animation.springnight.bunny.idle",
+                "hiddeninsand": "animation.springnight.bunny.hiddeninsand",
+                "off": "animation.springnight.bunny.off"
+            },
+            "animation_controllers": [
+                "controller.animation.springnight.bunny.general"
+            ],
+            "render_controllers": ["controller.render.springnight.entity"],
+            "spawn_egg": {
+                "base_color": "#785261",
+                "overlay_color": "#C8B496"
+            }
+        }
+    }
+}
