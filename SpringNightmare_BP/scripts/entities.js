@@ -144,7 +144,7 @@ function tickInner() {
 
 // ---------- песня ----------
 
-function playSong(entity) {
+export function playSong(entity) {
   const sound = isBroken(entity) ? S.SOUNDS.bonniesongbroken : S.SOUNDS.bonniesong;
   S.playSound(entity, sound, 0.5, 1);
 
