@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "springnight:fred_bear_entity",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/fredbear"
+            },
+            "geometry": {
+                "default": "geometry.springnight.bear"
+            },
+            "animations": {
+                "idle": "animation.springnight.bear.idle",
+                "hiddeninsand": "animation.springnight.bear.hiddeninsand",
+                "off": "animation.springnight.bear.off"
+            },
+            "animation_controllers": [
+                "controller.animation.springnight.bear.general"
+            ],
+            "render_controllers": ["controller.render.springnight.entity"],
+            "spawn_egg": {
+                "base_color": "#FFE278",
+                "overlay_color": "#B4843C"
+            }
+        }
+    }
+}
