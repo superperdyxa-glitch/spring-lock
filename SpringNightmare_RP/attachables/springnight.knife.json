@@ -1,0 +1,18 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:attachable": {
+        "description": {
+            "identifier": "springnight:knife",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/item/knife"
+            },
+            "geometry": {
+                "default": "geometry.springnight.knife"
+            },
+            "render_controllers": ["controller.render.springnight.item"]
+        }
+    }
+}
