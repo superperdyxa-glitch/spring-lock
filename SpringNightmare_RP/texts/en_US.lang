@@ -98,3 +98,6 @@ subtitles.breath1=Вдох под маской
 pack.name=Пружинный Кошмар (ресурсы)
 pack.description=Пружинный Кошмар — мод о пружинных аниматрониках и ловушках spring lock: надень костюм, собери пружины, пережми ловушку и выживи.
 action.interact.springnight.bunny=Проверить аниматроника
+item.springnight.spring_oil=Смазка для пружин
+item.springnight.motion_detector=Датчик движения
+item.springnight.music_tape=Кассета с песней
