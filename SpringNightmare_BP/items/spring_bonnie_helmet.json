@@ -1,0 +1,19 @@
+{
+    "format_version": "1.26.60",
+    "minecraft:item": {
+        "description": {
+            "identifier": "springnight:spring_bonnie_helmet",
+            "menu_category": { "category": "equipment" }
+        },
+        "components": {
+            "minecraft:icon": "springnight:spring_bonnie_helmet",
+            "minecraft:display_name": { "value": "item.springnight.spring_bonnie_helmet" },
+            "minecraft:wearable": { "slot": "slot.armor.head", "protection": 3 },
+            "minecraft:durability": { "max_durability": 5000 },
+            "minecraft:enchantable": { "slot": "armor_head", "value": 9 },
+            "minecraft:rarity": "common",
+            "minecraft:max_stack_size": 1,
+            "minecraft:tags": { "tags": ["minecraft:is_armor"] }
+        }
+    }
+}
