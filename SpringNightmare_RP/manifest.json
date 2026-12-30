@@ -4,15 +4,15 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "8d93c0aa-952e-47a0-989b-210cabe05864",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 26, 60],
+    "version": "1.0.0",
+    "min_engine_version": "1.26.60",
     "pack_scope": "world"
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "69a07436-532f-4a36-9cf3-927d5314ca2e",
-      "version": [1, 0, 0]
+      "version": "1.0.0"
     }
   ],
   "metadata": {
