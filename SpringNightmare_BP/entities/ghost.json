@@ -48,7 +48,7 @@
                 "total_supply": 15,
                 "suffocate_time": -1,
                 "inhale_time": 3.75,
-                "generate_bubbles": false
+                "generates_bubbles": false
             },
             "minecraft:damage_sensor": [
                 { "cause": ["in_fire"], "deals_damage": false },
