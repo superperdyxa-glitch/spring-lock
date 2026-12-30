@@ -93,7 +93,12 @@ export const P = {
   fxFredbearJaw: "sfxFredbearJaw",
   jawSound: "snJawSound",
   animationTick: "snAnimationTick",
-  hurtTick: "snHurtTick"
+  hurtTick: "snHurtTick",
+  // хватка Fredbear: активен ли укус сейчас и счётчик до удара ножом
+  jawActive: "snJawActive",
+  jawKnifeTick: "snJawKnifeTick",
+  // кулдаун «урона от воды» для пружин (см. suit.js)
+  waterCd: "snWaterCd"
 };
 
 // ---------- Присед ----------
