@@ -1,66 +1,85 @@
-// mask.js - HUD-кадры «вида из-под маски».
-// В Bedrock нет кастомных HUD-состояний -> actionbar как канал для JSON UI
-// (RP/ui/springnight_hud.json), коды кадров строго из S.HUD.frames.
+// mask.js - кадры HUD «вида из-под маски».
+// В оригинале это 16 RenderGuiEvent-оверлеев, привязанных к MaskVievTimer.
+// В Bedrock нет кастомных HUD-состояний -> используем actionbar как канал
+// для JSON UI (см. RP/ui/springnight_hud.json).
+// Значения кадров берутся СТРОГО из S.HUD (state.js) и должны 1:1 совпадать
+// с RP/ui/springnight_hud.json.
+// Балансовых чисел здесь нет - только S.HUD/S.P, поэтому import balance.js не нужен.
 import { world, system } from "@minecraft/server";
 import * as S from "./state.js";
 
-// Базовый индекс кадра в S.HUD.frames для каждого набора:
-// bonnie: 0..3 (mask1.1..1.4), shattered: 4..8 (mask2.1..2.5),
-// trap: 9..12 (mask3.1..3.4), fredbear: 13..14 (mask4.1..4.2), bloody: 15 (mask5.1)
-const FRAME_BASE = { bonnie: 0, shattered: 4, trap: 9, fredbear: 13, bloody: 15 };
+const TICK_INTERVAL = 2; // шаг тика HUD
 
-// шлем -> имя набора (запасной вариант при частично надетом наборе)
-const HELMETS = {};
-for (const key of Object.keys(S.SETS)) HELMETS[S.SETS[key] + "_helmet"] = key;
+// шлем -> набор
+const HELMET_TO_SET = {};
+for (const key of Object.keys(S.SETS)) HELMET_TO_SET[S.SETS[key] + "_helmet"] = key;
+
+// смещение и длина блока кадров в S.HUD.frames:
+// bonnie mask1.1-1.4, shattered mask2.1-2.5, trap mask3.1-3.4,
+// fredbear mask4.1-4.2, bloody mask5.1
+const FRAME_OFFSET = { bonnie: 0, shattered: 4, trap: 9, fredbear: 13, bloody: 15 };
+const FRAME_COUNT = { bonnie: 4, shattered: 5, trap: 4, fredbear: 2, bloody: 1 };
+
+// последний отправленный кадр (дедупликация)
+const lastFrame = new Map();
 
 export function register() {
-  system.runInterval(tick, 2);
+  system.runInterval(tick, TICK_INTERVAL);
 }
 
-// Имя набора: полный набор (перебор S.SETS через S.fullSetIs), иначе по шлему
-function detectSet(player) {
-  for (const key of Object.keys(S.SETS)) {
-    if (S.fullSetIs(player, S.SETS[key])) return key;
-  }
+function headId(player) {
   const a = S.getArmor(player);
-  return HELMETS[a.Head || "minecraft:air"] || "";
+  return a.Head || "minecraft:air";
 }
 
 function tickInner() {
   for (const p of world.getAllPlayers()) {
     if (!p.isValid) continue;
-
-    const set = detectSet(p);
-    if (!set || FRAME_BASE[set] === undefined) {
+    const helmet = headId(p);
+    const set = HELMET_TO_SET[helmet];
+    if (!set) {
       send(p, S.HUD.none);
       continue;
     }
 
     const blink = S.getP(p, S.P.fxBlink, 0) > 0;
     const phase = S.getP(p, S.P.breathTimer, false);
-    let timer; // номер кадра 1..5
+    let timer = 1;
 
     if (set === "shattered" && S.getP(p, S.P.checkSpringCrack, false)) {
-      timer = 5; // сломанный костюм -> S.HUD.frames[8] (mask2.5)
+      // сломанный треснувший костюм - отдельный кадр
+      timer = FRAME_COUNT.shattered;
     } else if (set === "fredbear") {
       timer = blink ? 2 : 1;
     } else if (set === "bloody") {
-      timer = 1; // -> S.HUD.frames[15] (mask5.1)
+      timer = 1;
     } else {
-      // bonnie / shattered / trap: 4 состояния по дыханию и морганию
-      timer = phase ? (blink ? 4 : 3) : (blink ? 2 : 1);
+      // spring_bonnie / shattered / trap: состояния по дыханию и морганию
+      if (phase) timer = blink ? 4 : 3;
+      else timer = blink ? 2 : 1;
     }
 
+    const count = FRAME_COUNT[set] ?? 1;
+    if (timer > count) timer = count;
+    if (timer < 1) timer = 1;
+
     S.setP(p, S.P.maskViewTimer, timer);
-    const index = FRAME_BASE[set] + (timer - 1);
-    send(p, index >= 0 && index < S.HUD.frames.length ? S.HUD.frames[index] : S.HUD.none);
+    send(p, frameCode(set, timer));
   }
 }
 
-// Отправка кода кадра с кэшем, чтобы не спамить actionbar
+// номер кадра -> строка из S.HUD.frames (значения строго из state.js)
+function frameCode(set, timer) {
+  const offset = FRAME_OFFSET[set];
+  if (offset === undefined) return S.HUD.none;
+  const index = offset + timer - 1;
+  const code = S.HUD.frames[index];
+  return code || S.HUD.none;
+}
+
 function send(player, value) {
-  if (player.__snMask === value) return;
-  player.__snMask = value;
+  if (lastFrame.get(player.id) === value) return;
+  lastFrame.set(player.id, value);
   try {
     player.onScreenDisplay.setActionBar(value);
   } catch {
@@ -68,11 +87,16 @@ function send(player, value) {
   }
 }
 
+// Возвращает текущий кадр (для отладки и будущих механик)
+export function currentFrame(player) {
+  return lastFrame.get(player.id) || S.HUD.none;
+}
+
 // Wrapper: an error in one tick must not stop the whole loop
 function tick() {
   try {
     tickInner();
   } catch (e) {
-    console.error("[SpringNightmare] mask tick: " + e);
+    console.error("[SpringNightmare] mask tick error: " + e);
   }
 }
