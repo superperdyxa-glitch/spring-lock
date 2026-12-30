@@ -1,17 +1,19 @@
-// entities.js - логика аниматроников: тик, правый клик, смерть, спавн призрака.
-// Источники чисел: balance.js (ENTITIES, MISC), идентификаторы: state.js (IDS, FAMILY, EP, P, SOUNDS).
+// entities.js - логика аниматроников: тик, правый клик, смерть, спавн призрака
 import { world, system } from "@minecraft/server";
 import * as S from "./state.js";
 import * as GUI from "./gui.js";
-import { ENTITIES, randInt } from "./balance.js";
+import { ENTITIES } from "./balance.js";
 
-const ANIM = {
-  bunny: "animation.springnight.bunny.hiddeninsand",
-  bear: "animation.springnight.bear.hiddeninsand"
-};
-
-const GHOST_PARTICLE = "springnight:ghost_particle";
+const TICKS_PER_SECOND = 20;
+const TICK_INTERVAL = 2;            // шаг тика сущностей
+const SONG_VOLUME = 0.5;            // громкость песни (оригинал: 0.5)
+const SONG_RESISTANCE_AMPLIFIER = 4; // сопротивление на время песни
+const DEATH_REMOVE_DELAY = 1;       // тик до удаления после смерти
+const SONG_ANIM_BLEND = 0.2;        // blendTransition анимации песни
 const GHOST_SPAWNER = "springnight:ghost_spawner";
+const GHOST_PARTICLE = "springnight:ghost_particle";
+
+const sneaking = S.SNEAKING;
 
 export function register() {
   // --- присед (заменяет проверку isShiftKeyDown в оригинале) ---
@@ -23,7 +25,7 @@ export function register() {
   });
 
   // --- тик сущностей ---
-  system.runInterval(tick, 2);
+  system.runInterval(tick, TICK_INTERVAL);
 
   // --- правый клик по аниматронику ---
   world.afterEvents.playerInteractWithEntity.subscribe(onInteract);
@@ -35,29 +37,22 @@ export function register() {
   world.afterEvents.itemStartUseOn.subscribe(onUseOn);
 }
 
-// ---------- хелперы ----------
-
-function healOf(entity) {
+function healthInfo(entity) {
   try {
     const h = entity.getComponent("health");
-    return h ? h.currentValue : 0;
+    if (!h) return { hp: 0, max: 0 };
+    return { hp: h.currentValue, max: h.maxValue || 0 };
   } catch {
-    return 0;
+    return { hp: 0, max: 0 };
   }
 }
 
-// Абсолютный HP-порог «сломанности»: brokenThreshold - доля от max HP,
-// у bear дополнительно есть абсолютный brokenHp.
-function brokenThresholdHp(typeId) {
-  if (typeId === S.IDS.bunny) {
-    return ENTITIES.bunny.health * ENTITIES.bunny.brokenThreshold;
-  }
-  const bear = ENTITIES.bear;
-  return Math.min(bear.health * bear.brokenThreshold, bear.brokenHp);
-}
-
-function isBroken(entity) {
-  return healOf(entity) < brokenThresholdHp(entity.typeId);
+function isBroken(hp, max, cfg) {
+  const threshold = max > 0 ? max * cfg.brokenThreshold : 0;
+  if (hp <= threshold) return true;
+  // у медведя дополнительно порог brokenHp
+  if (cfg.brokenHp !== undefined && hp <= cfg.brokenHp) return true;
+  return false;
 }
 
 function nearestPlayer(from, dimension, maxDist) {
@@ -77,49 +72,6 @@ function nearestPlayer(from, dimension, maxDist) {
   return best;
 }
 
-function isAnimatronic(e) {
-  return e.typeId === S.IDS.bunny || e.typeId === S.IDS.bear;
-}
-
-function songTicksOf(entity) {
-  return entity.typeId === S.IDS.bunny ? ENTITIES.bunny.songTicks : ENTITIES.bear.songTicks;
-}
-
-function songRadiusOf(entity) {
-  return entity.typeId === S.IDS.bunny ? ENTITIES.bunny.songRadius : ENTITIES.bear.songRadius;
-}
-
-function animOf(entity) {
-  return entity.typeId === S.IDS.bunny ? ANIM.bunny : ANIM.bear;
-}
-
-function triggerAnim(entity, animName) {
-  const ticks = songTicksOf(entity);
-  S.setEP(entity, S.EP.animTrigger, true);
-  system.runTimeout(() => {
-    if (entity.isValid) S.setEP(entity, S.EP.animTrigger, false);
-  }, ticks);
-  try {
-    entity.playAnimation(animName, { loop: "hold", blendTransition: 0.2 });
-  } catch {
-    /* ignore */
-  }
-}
-
-function isPlayerSneaking(player) {
-  if (S.isSneaking(player.id)) return true;
-  try {
-    const v = player.isSneaking;
-    if (typeof v === "function") return v.call(player) === true;
-    if (v === true) return true;
-  } catch {
-    /* ignore */
-  }
-  return false;
-}
-
-// ---------- тик ----------
-
 function tickInner() {
   let entities = [];
   try {
@@ -130,99 +82,113 @@ function tickInner() {
 
   for (const e of entities) {
     if (!e.isValid) continue;
-    if (!isAnimatronic(e)) continue;
+    if (e.typeId !== S.IDS.bunny && e.typeId !== S.IDS.bear) continue;
 
-    // distant_trigger: игрок рядом (радиус из balance.js)
-    const nearRadius = ENTITIES.bunny.nearRadius;
-    const near = nearestPlayer(e.location, e.dimension, nearRadius) !== null;
+    // distant_trigger: EP.near, пока игрок ближе ENTITIES.bunny.nearRadius
+    const near = nearestPlayer(e.location, e.dimension, ENTITIES.bunny.nearRadius) !== null;
     S.setEP(e, S.EP.near, near);
 
-    // смена текстуры по здоровью (в оригинале setTexture)
-    S.setEP(e, S.EP.broken, isBroken(e));
+    // смена текстуры по HP (пороги из balance.js)
+    const { hp, max } = healthInfo(e);
+    const cfg = e.typeId === S.IDS.bunny ? ENTITIES.bunny : ENTITIES.bear;
+    if (e.typeId === S.IDS.bunny) {
+      S.setEP(e, S.EP.broken, isBroken(hp, max, cfg));
+    } else {
+      // Fredbear: ровно на пороге - без изменений (в оригинале == 50 не трогаем)
+      if (hp <= cfg.brokenHp || (max > 0 && hp < max * cfg.brokenThreshold)) {
+        S.setEP(e, S.EP.broken, true);
+      } else if (max > 0 && hp > max * cfg.brokenThreshold && hp > cfg.brokenHp) {
+        S.setEP(e, S.EP.broken, false);
+      }
+    }
   }
 }
 
-// ---------- песня ----------
-
 export function playSong(entity) {
-  const sound = isBroken(entity) ? S.SOUNDS.bonniesongbroken : S.SOUNDS.bonniesong;
-  S.playSound(entity, sound, 0.5, 1);
+  const { hp, max } = healthInfo(entity);
+  const cfg = entity.typeId === S.IDS.bunny ? ENTITIES.bunny : ENTITIES.bear;
+  const broken = isBroken(hp, max, cfg);
+  const sound = broken ? S.SOUNDS.bonniesongbroken : S.SOUNDS.bonniesong;
+  S.playSound(entity, sound, SONG_VOLUME, 1);
 
-  const animName = animOf(entity);
-  triggerAnim(entity, animName);
+  const songTicks = cfg.songTicks;
+  S.setEP(entity, S.EP.animTrigger, true);
+  system.runTimeout(() => {
+    if (entity.isValid) S.setEP(entity, S.EP.animTrigger, false);
+  }, songTicks);
 
-  // Сосед ПРОТИВОПОЛОЖНОГО типа (в оригинале: ПКМ по Bonnie ищет Fredbear и наоборот)
-  const neighbourType = entity.typeId === S.IDS.bunny ? S.IDS.bear : S.IDS.bunny;
+  const isBunny = entity.typeId === S.IDS.bunny;
+  const anim = isBunny ? "animation.springnight.bunny.hiddeninsand" : "animation.springnight.bear.hiddeninsand";
   try {
-    for (const n of entity.dimension.getEntities({
-      type: neighbourType,
-      location: entity.location,
-      maxDistance: songRadiusOf(entity)
-    })) {
-      if (!n.isValid || n.id === entity.id) continue;
-      if (S.getEP(n, S.EP.animTrigger, false)) continue;
-      // у соседа СВОЯ анимация (bunny и bear - разные)
-      triggerAnim(n, animOf(n));
-    }
+    entity.playAnimation(anim, { loop: "hold", blendTransition: SONG_ANIM_BLEND });
   } catch {
     /* ignore */
   }
 
-  // сопротивление на время песни
-  S.cmd(entity, "effect @s resistance 45 4 true");
+  // в оригинале: ближайший «сосед» в радиусе songRadius тоже начинает петь
+  const neighbourType = isBunny ? S.IDS.bear : S.IDS.bunny;
+  for (const n of entity.dimension.getEntities({
+    type: neighbourType,
+    location: entity.location,
+    maxDistance: cfg.songRadius
+  })) {
+    if (S.getEP(n, S.EP.animTrigger, false)) continue;
+    S.setEP(n, S.EP.animTrigger, true);
+    system.runTimeout(() => {
+      if (n.isValid) S.setEP(n, S.EP.animTrigger, false);
+    }, songTicks);
+    try {
+      n.playAnimation(anim, { loop: "hold", blendTransition: SONG_ANIM_BLEND });
+    } catch {
+      /* ignore */
+    }
+  }
 }
-
-// ---------- правый клик ----------
 
 function onInteract(ev) {
   const player = ev.player;
   const target = ev.target;
   if (!player || !target) return;
-  if (!isAnimatronic(target)) return;
-  if (S.getEP(target, S.EP.animTrigger, false)) return;
+  if (target.typeId !== S.IDS.bunny && target.typeId !== S.IDS.bear) return;
 
-  // ветка B: присед -> аниматроник поёт
-  if (isPlayerSneaking(player)) {
+  const animTrigger = S.getEP(target, S.EP.animTrigger, false);
+  const isSneaking = sneaking.has(player.id) || player.isSneaking?.() === true;
+  const isBunny = target.typeId === S.IDS.bunny;
+  const cfg = isBunny ? ENTITIES.bunny : ENTITIES.bear;
+
+  if (isSneaking) {
+    // ветка B: аниматроник поёт
+    if (animTrigger) return;
+    S.cmd(target, "effect @s resistance " + Math.ceil(cfg.songTicks / TICKS_PER_SECOND) + " " + SONG_RESISTANCE_AMPLIFIER + " true");
     playSong(target);
     return;
   }
 
-  // ветка A: открыть мини-игру пружин.
-  // Как и в оригинале (distant_trigger), аниматроник должен быть рядом -
-  // EP.near считается каждый тик в tickInner().
+  // ветка A: открыть мини-игру пружин
+  if (animTrigger) return;
   if (!S.getEP(target, S.EP.near, false)) return;
 
-  const broken = isBroken(target);
-  let key;
-  if (target.typeId === S.IDS.bunny) {
-    key = broken ? "shattered" : "spring_lock";
-  } else {
-    key = broken ? "fredbear_second" : "fredbear";
-  }
+  const { hp, max } = healthInfo(target);
+  const broken = isBroken(hp, max, cfg);
 
-  // Пружины выпадают только у СЛОМАННОГО аниматроника.
-  // У здорового в оригинале ChanseOfSpringOff = 0, иначе мини-игра
-  // становится невозможной для «свежего» костюма.
   if (broken) {
-    const range =
-      target.typeId === S.IDS.bunny ? ENTITIES.bunny.songChance : ENTITIES.bear.songChance;
-    S.setP(player, S.P.chanceOfSpringOff, randInt(range[0], range[1]));
+    // шанс «выпасть» пружине из пулов songChance
+    const range = cfg.songChance;
+    S.setP(player, S.P.chanceOfSpringOff, S.randInt(range[0], range[1]));
+    GUI.open(player, isBunny ? "shattered" : "fredbear_second");
   } else {
     S.setP(player, S.P.chanceOfSpringOff, 0);
+    GUI.open(player, isBunny ? "spring_lock" : "fredbear");
   }
-
-  GUI.open(player, key);
 
   if (S.armorIsEmpty(player)) GUI.springsReset(player);
 }
-
-// ---------- смерть ----------
 
 function onDie(ev) {
   const dead = ev.deadEntity;
   if (!dead) return;
 
-  // Bunny и Bear исчезают сразу (deathTime == 1 в оригинале)
+  // Bonnie и Fredbear исчезают сразу (deathTime == 1 в оригинале)
   if (dead.typeId === S.IDS.bunny || dead.typeId === S.IDS.bear) {
     system.runTimeout(() => {
       try {
@@ -230,11 +196,11 @@ function onDie(ev) {
       } catch {
         /* ignore */
       }
-    }, 1);
+    }, DEATH_REMOVE_DELAY);
     return;
   }
 
-  // убитый житель игроком -> спавн призрака (GhostSpawningProcedure)
+  // убитый житель -> спавн призрака (GhostSpawningProcedure)
   if (dead.typeId !== "minecraft:villager") return;
   let killer = null;
   try {
@@ -259,22 +225,16 @@ function onDie(ev) {
   }
 }
 
-// ---------- спавн призрака предметом ----------
-
 function onUseOn(ev) {
   const item = ev.itemStack;
   if (!item || item.typeId !== GHOST_SPAWNER) return;
   const player = ev.player;
   if (!player || !ev.block) return;
 
-  const loc = {
-    x: ev.block.location.x,
-    y: ev.block.location.y + 1,
-    z: ev.block.location.z
-  };
+  const loc = { x: ev.block.location.x, y: ev.block.location.y + 1, z: ev.block.location.z };
   try {
     const ghost = player.dimension.spawnEntity(S.IDS.ghost, loc);
-    ghost.setRotation({ x: 0, y: randInt(1, 360) });
+    ghost.rotation = { x: 0, y: S.randInt(1, 360) };
   } catch {
     /* ignore */
   }
@@ -300,6 +260,6 @@ function tick() {
   try {
     tickInner();
   } catch (e) {
-    console.error("[SpringNightmare] entities tick: " + e);
+    console.error("[SpringNightmare] entities tick error: " + e);
   }
 }
