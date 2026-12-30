@@ -4,19 +4,19 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "6b113ff0-eef4-4872-8470-f89a20880f14",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 26, 60]
+    "version": "1.0.0",
+    "min_engine_version": "1.26.60"
   },
   "modules": [
     {
       "type": "data",
       "uuid": "ad14f74d-2769-41a9-8174-eb1c84924b4c",
-      "version": [1, 0, 0]
+      "version": "1.0.0"
     },
     {
       "type": "script",
       "uuid": "8149a444-a1ea-4221-8157-701bf468ba68",
-      "version": [1, 0, 0],
+      "version": "1.0.0",
       "language": "javascript",
       "entry": "scripts/main.js"
     }
