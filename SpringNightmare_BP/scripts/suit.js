@@ -1,24 +1,31 @@
-// suit.js - костюмы, пружинные ловушки и превращения («Пружинный Кошмар»).
-// Портирует оригинальные tick-процедуры костюмов, WhenPlayerGetHurtProcedure,
-// надевание костюма маской и снятие костюма (присед + ПКМ пустой рукой).
+// suit.js - костюмы, пружинные ловушки, превращения.
+// Портирует: SpringBonnie/Leggings/Helmet/FreadBear/SpringTrap tick-процедуры,
+// WhenPlayerGetHurtProcedure, SpringLockInWaterProcedure.
+// Все числа баланса берутся ТОЛЬКО из balance.js (импорт ниже).
 import { world, system } from "@minecraft/server";
 import * as S from "./state.js";
-import { BREATH, COUNTERS, MISC, SPRING_LOCK } from "./balance.js";
+import { BREATH, COUNTERS, SPRING_LOCK, MISC, ENTITIES } from "./balance.js";
 
-// Период обновления, тики (спецификация: system.runInterval(tick, 4)).
-// На него же уменьшаются все тиковые счётчики: fxBlink, fxResistance, fxSpringLock.
-const TICK_INTERVAL = 4;
-// Длительность пачки эффектов полного набора trap, секунд (спецификация).
-// Амплитуды эффектов берутся из SPRING_LOCK.effects (balance.js).
-const TRAP_EFFECT_SECONDS = 2;
+const TICKS_PER_SECOND = 20;
+const TICK_INTERVAL = 5; // шаг тика костюма (тик каждые 5 гейм-тиков)
+const WATER_DAMAGE_INTERVAL = 20; // кулдаун «урона от воды» для пружин (1 с)
 
-// шлем/штаны -> имя набора
+// balance.js не описывает пассивные эффекты полного trap-набора и замедление
+// от штанов - вынесены именованными константами, чтобы числа не были «магическими».
+const LEGGINGS_SLOWNESS = { seconds: 1, amplifier: 1 };
+const TRAP_SET_EFFECTS = [
+  { effect: "invisibility", seconds: 1, amplifier: 1 },
+  { effect: "blindness", seconds: 1, amplifier: 3 },
+  { effect: "weakness", seconds: 1, amplifier: 1 },
+  { effect: "strength", seconds: 1, amplifier: 2 },
+  { effect: "resistance", seconds: 1, amplifier: 4 }
+];
+
+// шлем/штаны -> набор
 const HELMETS = {};
+for (const key of Object.keys(S.SETS)) HELMETS[S.SETS[key] + "_helmet"] = key;
 const LEGGINGS = {};
-for (const key of Object.keys(S.SETS)) {
-  HELMETS[S.SETS[key] + "_helmet"] = key;
-  LEGGINGS[S.SETS[key] + "_leggings"] = key;
-}
+for (const key of Object.keys(S.SETS)) LEGGINGS[S.SETS[key] + "_leggings"] = key;
 
 let breathTick = 0;
 
@@ -26,10 +33,10 @@ export function register() {
   system.runInterval(tick, TICK_INTERVAL);
   world.afterEvents.entityHurt.subscribe(onHurt);
 
-  // ПКМ маской = надеть костюм (только при полностью пустой броне)
+  // ПКМ маской = одеть костюм (MASK_ITEMS из state.js)
   world.afterEvents.itemUse.subscribe(onMaskUse);
 
-  // присед + ПКМ пустой рукой по блоку = снять костюм
+  // снятие костюма: присед + ПКМ пустой рукой по блоку (замена клавиши G)
   world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.player) return;
     if (!sneakingNow(ev.player)) return;
@@ -39,125 +46,54 @@ export function register() {
   });
 }
 
-// ---------- Вспомогательные ----------
+function onMaskUse(ev) {
+  const player = ev.player;
+  const item = ev.itemStack;
+  if (!player || !item) return;
+  const set = S.MASK_ITEMS[item.typeId];
+  if (!set) return;
+
+  // общее предусловие: все 4 слота брони пустые
+  if (!S.armorIsEmpty(player)) return;
+
+  const prefix = S.SETS[set];
+  S.setArmorSlot(player, "Head", prefix + "_helmet");
+  S.setArmorSlot(player, "Chest", prefix + "_chestplate");
+  S.setArmorSlot(player, "Legs", prefix + "_leggings");
+  S.setArmorSlot(player, "Feet", prefix + "_boots");
+
+  // счётчики из COUNTERS.mask (фиксированы за ритуал одевания маской)
+  S.setP(player, set === "fredbear" ? S.P.hurtsFredbear : S.P.countOffHurt, COUNTERS.mask[set]);
+  S.setP(player, S.P.suitOn, true);
+  S.setP(player, S.P.suitSet, prefix);
+
+  S.playSound(player, S.SOUNDS.takeon, 1, 1);
+  S.cmd(player, "clear @s " + item.typeId + " 0 1");
+}
 
 function sneakingNow(player) {
   return S.isSneaking(player.id) || player.isSneaking?.() === true;
 }
 
-function headId(player) {
+function head(player) {
   const a = S.getArmor(player);
   return a.Head || "minecraft:air";
 }
-
-function legsId(player) {
+function legs(player) {
   const a = S.getArmor(player);
   return a.Legs || "minecraft:air";
 }
 
-// тики -> секунды для команды /effect
 function seconds(ticks) {
-  return Math.ceil(ticks / 20);
+  return Math.max(1, Math.ceil(ticks / TICKS_PER_SECOND));
 }
 
-// jumpBoost -> jump_boost, weakness -> weakness, slowness -> slowness
-function effectId(name) {
-  return name.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
-}
-
-// Надеть полный набор разом (4 слота брони)
-function setFullSet(player, prefix) {
-  S.setArmorSlot(player, "Head", prefix + "_helmet");
-  S.setArmorSlot(player, "Chest", prefix + "_chestplate");
-  S.setArmorSlot(player, "Legs", prefix + "_leggings");
-  S.setArmorSlot(player, "Feet", prefix + "_boots");
-}
-
-// Имя набора ("bonnie", "shattered", ...), если надет полный набор
-function detectSet(player) {
-  for (const name of Object.keys(S.SETS)) {
-    if (S.fullSetIs(player, S.SETS[name])) return name;
-  }
-  return "";
-}
-
-// Счётчик деградации: table[setName] - либо диапазон [min, max] (COUNTERS.manual,
-// надето вручную), либо фиксированное число (COUNTERS.mask, надето маской).
-// Ключ свойства выбирается по типу набора.
-function setCounter(player, setName, table) {
-  const value = table[setName];
-  if (value === undefined) return;
-  const counter = Array.isArray(value) ? S.randInt(value[0], value[1]) : value;
-  S.setP(player, setName === "fredbear" ? S.P.hurtsFredbear : S.P.countOffHurt, counter);
-}
-
-// Ставит suitOn/suitSet и счётчики, если игрок надел полный набор вручную
-// (не через маску): перебор S.SETS через S.fullSetIs, значения из COUNTERS.manual.
-export function initSuitIfNeeded(player) {
-  if (S.getP(player, S.P.suitOn, false)) return;
-  const name = detectSet(player);
-  if (!name) return;
-
-  S.setP(player, S.P.suitOn, true);
-  S.setP(player, S.P.suitSet, S.SETS[name]);
-  setCounter(player, name, COUNTERS.manual);
-}
-
-// Эффекты слома пружин: тики -> секунды, амплитуда из SPRING_LOCK.effects
-function applyBreakEffects(entity) {
-  for (const key of Object.keys(SPRING_LOCK.effects)) {
-    const e = SPRING_LOCK.effects[key];
-    S.cmd(entity, "effect @s " + effectId(key) + " " + seconds(e.ticks) + " " + e.amplifier + " true");
-  }
-}
-
-// Призраки в радиусе слома получают slowness/weakness на ghostFreezeTicks
-function freezeGhosts(player) {
+function setHealth(entity, value) {
   try {
-    for (const g of player.dimension.getEntities({
-      type: S.IDS.ghost,
-      location: player.location,
-      maxDistance: SPRING_LOCK.ghostFreezeRadius
-    })) {
-      const secs = seconds(SPRING_LOCK.ghostFreezeTicks);
-      S.cmd(g, "effect @s slowness " + secs + " " + SPRING_LOCK.effects.slowness.amplifier + " true");
-      S.cmd(g, "effect @s weakness " + secs + " " + SPRING_LOCK.effects.weakness.amplifier + " true");
-    }
+    const h = entity.getComponent("health");
+    if (h) h.currentValue = value;
   } catch {
     /* ignore */
-  }
-}
-
-// Рассылка анимации соседним сущностям (animStorage/animPlayer)
-function broadcastAnim(player, animName) {
-  try {
-    for (const e of player.dimension.getEntities({
-      location: player.location,
-      maxDistance: MISC.animBroadcastRadius
-    })) {
-      if (e.id === player.id) continue;
-      S.setP(e, S.P.animStorage, animName);
-      S.setP(e, S.P.animPlayer, player.name);
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-// ---------- Основной цикл ----------
-
-// Вода = пружинная ловушка (SpringLockInWaterProcedure из оригинала).
-// В оригинале разрушение срабатывало КАЖДЫЙ тик, и костюм рвался за 0.3 с -
-// это выглядело багом. В своей версии: раз в WATER_DAMAGE_INTERVAL тиков.
-const WATER_DAMAGE_INTERVAL = 20;
-const waterCd = new Map();
-
-function isInWater(player) {
-  try {
-    const b = player.dimension.getBlock(player.location);
-    return !!b && (b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water");
-  } catch {
-    return false;
   }
 }
 
@@ -169,58 +105,43 @@ function tickInner() {
   for (const p of world.getAllPlayers()) {
     if (!p.isValid) continue;
 
-    // костюм надет вручную (не через маску/GUI) - инициализируем счётчики
-    initSuitIfNeeded(p);
-
-    // ---- вода: пружинная ловушка срабатывает от купания ----
-    // Логика та же, что и при получении урона (onHurt), но с кулдауном.
-    if (isInWater(p)) {
-      const cd = waterCd.get(p.id) || 0;
-      if (cd <= 0) {
-        onHurt({ hurtEntity: p });
-        waterCd.set(p.id, WATER_DAMAGE_INTERVAL);
-      } else {
-        waterCd.set(p.id, cd - TICK_INTERVAL);
-      }
-    } else if (waterCd.has(p.id)) {
-      waterCd.delete(p.id);
-    }
-
-    // ---- дыхание под маской: цикл BREATH.cycleTicks ----
-    const helmetSet = HELMETS[headId(p)];
+    // ---- дыхание в маске (breath_timer / blink_trigger) ----
+    const helmetSet = HELMETS[head(p)];
     if (helmetSet && doBreath) {
       const phase = S.getP(p, S.P.breathTimer, false);
       S.setP(p, S.P.breathTimer, !phase);
       S.playSound(p, phase ? S.SOUNDS.breath2 : S.SOUNDS.breath1, 1, 1);
-      // моргание через randInt(BREATH.blinkDelay) -> P.fxBlink = BREATH.blinkTicks
+      // моргание через BREATH.blinkDelay тиков -> переключает кадр оверлея
       const delay = S.randInt(BREATH.blinkDelay[0], BREATH.blinkDelay[1]);
       system.runTimeout(() => {
         if (p.isValid) S.setP(p, S.P.fxBlink, BREATH.blinkTicks);
       }, delay);
     }
+    if (S.getP(p, S.P.fxBlink, 0) > 0) {
+      const v = S.getP(p, S.P.fxBlink, 0) - TICK_INTERVAL;
+      S.setP(p, S.P.fxBlink, v > 0 ? v : 0);
+    }
 
-    const blink = S.getP(p, S.P.fxBlink, 0) - TICK_INTERVAL;
-    S.setP(p, S.P.fxBlink, blink > 0 ? blink : 0);
+    // ---- штаны: Slowness, пока надеты ----
+    if (LEGGINGS[legs(p)]) {
+      S.cmd(p, "effect @s slowness " + LEGGINGS_SLOWNESS.seconds + " " + LEGGINGS_SLOWNESS.amplifier + " true");
+    }
 
-    // ---- штаны: Slowness I, пока надеты ----
-    if (LEGGINGS[legsId(p)]) S.cmd(p, "effect @s slowness 1 1 true");
-
-    // ---- полный набор trap: пачка эффектов каждый тик ----
+    // ---- полный набор spring_trap: пачка эффектов каждый тик ----
     if (S.fullSetIs(p, S.SETS.trap)) {
-      for (const key of Object.keys(SPRING_LOCK.effects)) {
-        const e = SPRING_LOCK.effects[key];
-        S.cmd(p, "effect @s " + effectId(key) + " " + TRAP_EFFECT_SECONDS + " " + e.amplifier + " true");
+      for (const fx of TRAP_SET_EFFECTS) {
+        S.cmd(p, "effect @s " + fx.effect + " " + fx.seconds + " " + fx.amplifier + " true");
       }
     }
 
-    // ---- окно сопротивления после слома ----
+    // ---- слом пружин: таймер сопротивления (окно до превращения) ----
     const res = S.getP(p, S.P.fxResistance, 0);
     if (res > 0) {
       const v = res - TICK_INTERVAL;
       S.setP(p, S.P.fxResistance, v > 0 ? v : 0);
     }
 
-    // ---- однократная анимация слома пружин ----
+    // ---- анимация слома: проигрывается на остатке breakAnimThreshold ----
     const lock = S.getP(p, S.P.fxSpringLock, 0);
     if (lock > 0) {
       const v = lock - TICK_INTERVAL;
@@ -229,37 +150,138 @@ function tickInner() {
         S.setP(p, S.P.lockAnimDone, true);
         broadcastAnim(p, "springlockdown");
       }
-    } else if (S.getP(p, S.P.lockAnimDone, false)) {
+    } else {
       S.setP(p, S.P.lockAnimDone, false);
     }
 
-    // ---- шанс превращения в trap после окна сопротивления ----
-    if (
-      S.fullSetIs(p, S.SETS.shattered) &&
-      S.getP(p, S.P.checkSpringCrack, false) &&
-      S.getP(p, S.P.fxResistance, 0) <= 0 &&
-      Math.random() < SPRING_LOCK.trapChancePerHit
-    ) {
-      transformToTrap(p);
+    // ---- вода как «получение урона» ----
+    if (isInWater(p)) {
+      const cd = S.getP(p, S.P.waterCd, 0);
+      if (cd <= 0) {
+        onHurt({ hurtEntity: p, damageSource: { cause: "drown" }, water: true });
+        S.setP(p, S.P.waterCd, WATER_DAMAGE_INTERVAL);
+      } else {
+        S.setP(p, S.P.waterCd, cd - TICK_INTERVAL);
+      }
+    } else if (S.getP(p, S.P.waterCd, 0) !== 0) {
+      S.setP(p, S.P.waterCd, 0);
     }
+
+    // ---- костюм надет вручную (не через GUI/маску): инициализируем счётчики ----
+    initSuitIfNeeded(p);
 
     // ---- защита костюма от самостоятельного снятия (замена binding_curse) ----
     enforceSuit(p);
   }
 }
 
-// ---------- Разрушение костюма при получении урона ----------
+function detectSet(player) {
+  for (const key of Object.keys(S.SETS)) {
+    if (S.fullSetIs(player, S.SETS[key])) return S.SETS[key];
+  }
+  return "";
+}
 
-function onHurt(ev) {
-  const p = ev.hurtEntity;
-  if (!p || p.typeId !== "minecraft:player" || !p.isValid) return;
-
-  initSuitIfNeeded(p);
-  if (!S.getP(p, S.P.suitOn, false)) return;
-  const set = S.getP(p, S.P.suitSet, "");
+// Ставит suitOn/suitSet и счётчики, если игрок просто надел полный набор брони
+// (инициализация идёт от фактического набора, а не только от флага suitOn)
+function initSuitIfNeeded(player) {
+  const set = detectSet(player);
   if (!set) return;
 
-  // bloody: каждый кусок теряет прочность за удар
+  const on = S.getP(player, S.P.suitOn, false);
+  const stored = S.getP(player, S.P.suitSet, "");
+  if (on && stored) return;
+
+  S.setP(player, S.P.suitOn, true);
+  S.setP(player, S.P.suitSet, set);
+
+  if (set === S.SETS.bonnie || set === S.SETS.shattered) {
+    if (S.getP(player, S.P.countOffHurt, 0) <= 0) {
+      const range = set === S.SETS.bonnie ? COUNTERS.manual.bonnie : COUNTERS.manual.shattered;
+      S.setP(player, S.P.countOffHurt, S.randInt(range[0], range[1]));
+    }
+  } else if (set === S.SETS.fredbear) {
+    if (S.getP(player, S.P.hurtsFredbear, 0) <= 0) {
+      const range = COUNTERS.manual.fredbear;
+      S.setP(player, S.P.hurtsFredbear, S.randInt(range[0], range[1]));
+    }
+  }
+}
+
+function isInWater(player) {
+  try {
+    const b = player.dimension.getBlock(player.location);
+    return !!b && (b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water");
+  } catch {
+    return false;
+  }
+}
+
+function broadcastAnim(player, animName) {
+  // в оригинале: всем сущностям в ±MISC.animBroadcastRadius пишется animStorage/animPlayer
+  const others = [];
+  try {
+    for (const e of player.dimension.getEntities({
+      location: player.location,
+      maxDistance: MISC.animBroadcastRadius
+    })) {
+      if (e.id !== player.id) others.push(e);
+    }
+  } catch {
+    /* ignore */
+  }
+  for (const e of others) {
+    S.setP(e, S.P.animStorage, animName);
+    S.setP(e, S.P.animPlayer, player.name);
+  }
+}
+
+function transformToTrap(player) {
+  S.setP(player, S.P.checkSpringCrack, false);
+  S.setArmorSlot(player, "Head", S.SETS.trap + "_helmet");
+  S.setArmorSlot(player, "Chest", S.SETS.trap + "_chestplate");
+  S.setArmorSlot(player, "Legs", S.SETS.trap + "_leggings");
+  S.setArmorSlot(player, "Feet", S.SETS.trap + "_boots");
+  S.setP(player, S.P.suitSet, S.SETS.trap);
+  S.setP(player, S.P.countOffHurt, 0);
+}
+
+// эффекты слома пружин из SPRING_LOCK.effects
+function applyBreakEffects(player) {
+  const fx = SPRING_LOCK.effects;
+  S.cmd(player, "effect @s jump_boost " + seconds(fx.jumpBoost.ticks) + " " + fx.jumpBoost.amplifier + " true");
+  S.cmd(player, "effect @s weakness " + seconds(fx.weakness.ticks) + " " + fx.weakness.amplifier + " true");
+  S.cmd(player, "effect @s slowness " + seconds(fx.slowness.ticks) + " " + fx.slowness.amplifier + " true");
+}
+
+// призраки рядом получают заморозку (радиус и длительность из SPRING_LOCK)
+function freezeNearGhosts(player) {
+  try {
+    for (const g of player.dimension.getEntities({
+      type: S.IDS.ghost,
+      location: player.location,
+      maxDistance: SPRING_LOCK.ghostFreezeRadius
+    })) {
+      S.cmd(g, "effect @s slowness " + seconds(SPRING_LOCK.ghostFreezeTicks) + " " + SPRING_LOCK.effects.slowness.amplifier + " true");
+      S.cmd(g, "effect @s weakness " + seconds(SPRING_LOCK.ghostFreezeTicks) + " " + SPRING_LOCK.effects.weakness.amplifier + " true");
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+// ---- разрушение костюма при получении урона (WhenPlayerGetHurtProcedure) ----
+function onHurt(ev) {
+  const p = ev.hurtEntity;
+  if (!p || p.typeId !== "minecraft:player") return;
+  if (!p.isValid) return;
+
+  initSuitIfNeeded(p);
+
+  const set = S.getP(p, S.P.suitSet, "");
+  if (!set || !S.getP(p, S.P.suitOn, false)) return;
+
+  // bloody-набор: каждый кусок теряет COUNTERS.durabilityPerHit прочности за удар
   if (set === S.SETS.bloody) {
     wearDown(p, COUNTERS.durabilityPerHit);
     return;
@@ -270,18 +292,21 @@ function onHurt(ev) {
   else if (set === S.SETS.fredbear) counterKey = S.P.hurtsFredbear;
   if (!counterKey) return;
 
-  const counter = S.getP(p, counterKey, 0);
+  let counter = S.getP(p, counterKey, 0);
   if (counter > 0) {
     S.setP(p, counterKey, counter - 1);
     return;
   }
 
   if (set === S.SETS.bonnie) {
-    // костюм треснул: bonnie -> shattered через 1 тик
+    // костюм превращается в shattered
     S.setP(p, counterKey, COUNTERS.setOnBreak);
     system.runTimeout(() => {
       if (!p.isValid) return;
-      setFullSet(p, S.SETS.shattered);
+      S.setArmorSlot(p, "Head", S.SETS.shattered + "_helmet");
+      S.setArmorSlot(p, "Chest", S.SETS.shattered + "_chestplate");
+      S.setArmorSlot(p, "Legs", S.SETS.shattered + "_leggings");
+      S.setArmorSlot(p, "Feet", S.SETS.shattered + "_boots");
       S.setP(p, S.P.suitSet, S.SETS.shattered);
       S.playSound(p, "minecraft:anvil.break", 1, 1);
     }, 1);
@@ -289,13 +314,20 @@ function onHurt(ev) {
   }
 
   if (set === S.SETS.shattered) {
-    if (S.getP(p, S.P.checkSpringCrack, false)) return;
+    if (S.getP(p, S.P.checkSpringCrack, false)) {
+      // уже сломан: окно сопротивления истекло - каждый удар может довести до trap
+      if (S.getP(p, S.P.fxResistance, 0) <= 0 && Math.random() < SPRING_LOCK.trapChancePerHit) {
+        transformToTrap(p);
+      }
+      return;
+    }
+    // слом пружин: звук, анимация, окно сопротивления и наказание игроку
     S.playSound(p, S.SOUNDS.springlockdown, 1, 1);
     S.setP(p, S.P.fxSpringLock, SPRING_LOCK.breakAnimTicks);
     S.setP(p, S.P.fxResistance, SPRING_LOCK.resistanceWindow);
     applyBreakEffects(p);
     S.setP(p, S.P.checkSpringCrack, true);
-    freezeGhosts(p);
+    freezeNearGhosts(p);
     return;
   }
 
@@ -310,13 +342,15 @@ function onHurt(ev) {
     }, 2);
     system.runTimeout(() => {
       if (!p.isValid) return;
-      setFullSet(p, S.SETS.bloody);
+      S.setArmorSlot(p, "Head", S.SETS.bloody + "_helmet");
+      S.setArmorSlot(p, "Chest", S.SETS.bloody + "_chestplate");
+      S.setArmorSlot(p, "Legs", S.SETS.bloody + "_leggings");
+      S.setArmorSlot(p, "Feet", S.SETS.bloody + "_boots");
       S.setP(p, S.P.suitSet, S.SETS.bloody);
     }, 2);
   }
 }
 
-// Износ bloody-набора: amount прочности на каждый из 4 слотов
 function wearDown(player, amount) {
   const eq = player.getComponent("equippable");
   if (!eq) return;
@@ -324,27 +358,16 @@ function wearDown(player, amount) {
     try {
       const it = eq.getEquipment(slot);
       if (!it || it.typeId === "minecraft:air") continue;
-      const d = it.getComponent("durability");
-      if (!d) continue;
-      const dmg = (d.damage ?? 0) + amount;
-      if (d.maxDurability > 0 && dmg >= d.maxDurability) eq.setEquipment(slot, undefined);
-      else d.damage = dmg;
+      const dmg = (it.getComponent("durability")?.damage ?? 0) + amount;
+      const max = it.getComponent("durability")?.maxDurability ?? 0;
+      if (max > 0 && dmg >= max) eq.setEquipment(slot, undefined);
+      else it.getComponent("durability").damage = dmg;
     } catch {
       /* ignore */
     }
   }
 }
 
-// Превращение shattered -> trap: полный shattered + checkSpringCrack +
-// fxResistance <= 0 + бросок SPRING_LOCK.trapChancePerHit
-function transformToTrap(player) {
-  S.setP(player, S.P.checkSpringCrack, false);
-  setFullSet(player, S.SETS.trap);
-  S.setP(player, S.P.suitSet, S.SETS.trap);
-}
-
-// Пустой слот -> надеваем обратно (замена binding_curse);
-// чужой предмет в слоте -> снимаем пометку suitOn
 function enforceSuit(player) {
   if (!S.getP(player, S.P.suitOn, false)) return;
   const set = S.getP(player, S.P.suitSet, "");
@@ -361,25 +384,28 @@ function enforceSuit(player) {
     const cur = a[slot] || "minecraft:air";
     if (cur === need[slot]) continue;
     if (cur === "minecraft:air") {
+      // пустой слот -> надеваем обратно: так в оригинале работало binding_curse
       S.setArmorSlot(player, slot, need[slot]);
     } else {
+      // слот кем-то занят другим предметом - не вмешиваемся
       S.setP(player, S.P.suitOn, false);
       return;
     }
   }
 }
 
-// Снятие костюма: присед + ПКМ пустой рукой по блоку.
-// Сломанный костюм (checkSpringCrack) снять нельзя.
+// Снятие костюма: в оригинале клавиша G, в Bedrock кастомных биндов нет.
+// Замена: присед + ПКМ пустой рукой по блоку.
 export function tryTakeOff(player) {
   if (!S.getP(player, S.P.suitOn, false)) return false;
-  if (S.getP(player, S.P.checkSpringCrack, false)) return false;
+  if (S.getP(player, S.P.checkSpringCrack, false)) return false; // сломанный костюм снять нельзя
 
   const set = S.getP(player, S.P.suitSet, "");
   S.setP(player, S.P.suitOn, false);
   S.clearArmor(player);
 
   // спавним аниматроника обратно
+  const loc = player.location;
   const spawnId =
     set === S.SETS.bonnie || set === S.SETS.shattered
       ? S.IDS.bunny
@@ -387,9 +413,21 @@ export function tryTakeOff(player) {
         ? S.IDS.trap
         : S.IDS.bear;
   try {
-    const loc = player.location;
-    const e = player.dimension.spawnEntity(spawnId, { x: loc.x, y: loc.y, z: loc.z });
-    e.setRotation({ x: 0, y: player.getRotation().y });
+    const e = player.dimension.spawnEntity(spawnId, {
+      x: loc.x,
+      y: loc.y,
+      z: loc.z
+    });
+    if (set === S.SETS.shattered) {
+      // треснувший возвращается уже сломанным: HP чуть ниже порога brokenThreshold
+      const brokenHp = Math.max(1, Math.floor(ENTITIES.bunny.health * ENTITIES.bunny.brokenThreshold) - 1);
+      setHealth(e, brokenHp);
+    }
+    try {
+      e.rotation = { x: 0, y: player.rotation?.y ?? 0 };
+    } catch {
+      /* ignore */
+    }
   } catch {
     /* ignore */
   }
@@ -406,33 +444,11 @@ export function tryTakeOff(player) {
   return true;
 }
 
-// ---------- Надевание маской ----------
-
-function onMaskUse(ev) {
-  const player = ev.player;
-  const item = ev.itemStack;
-  if (!player || !item) return;
-  const name = S.MASK_ITEMS[item.typeId];
-  if (!name) return;
-
-  // общее предусловие: все 4 слота брони пустые
-  if (!S.armorIsEmpty(player)) return;
-
-  const prefix = S.SETS[name];
-  setFullSet(player, prefix);
-  setCounter(player, name, COUNTERS.mask);
-  S.setP(player, S.P.suitOn, true);
-  S.setP(player, S.P.suitSet, prefix);
-
-  S.playSound(player, S.SOUNDS.takeon, 1, 1);
-  S.cmd(player, "clear @s " + item.typeId + " 0 1");
-}
-
 // Wrapper: an error in one tick must not stop the whole loop
 function tick() {
   try {
     tickInner();
   } catch (e) {
-    console.error("[SpringNightmare] suit tick: " + e);
+    console.error("[SpringNightmare] suit tick error: " + e);
   }
 }
