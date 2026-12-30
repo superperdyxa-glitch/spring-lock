@@ -1,9 +1,10 @@
 // gui.js - мини-игра с пружинами (замена SpringLockScreen/CopyuScreen/ShatteredSpringLockScreen)
 import { ActionFormData } from "@minecraft/server-ui";
 import * as S from "./state.js";
-import { COUNTERS, ENTITIES, MISC, randInt } from "./balance.js";
+import { MISC, COUNTERS, ENTITIES } from "./balance.js";
 
-// Пути к иконкам кнопок (файлы лежат в SpringNightmare_RP/textures/ui/, без подкаталогов)
+// Пути к текстурам БЕЗ /atlas/: фактические файлы лежат в
+// SpringNightmare_RP/textures/ui/imagebutton_spring*.png
 const SPRING_ICONS = [
   "textures/ui/imagebutton_spring1.png",
   "textures/ui/imagebutton_spring11.png",
@@ -14,20 +15,20 @@ const SPRING_ICONS = [
 ];
 
 const GUI = {
-  spring_lock: { title: "Spring Lock", bg: "textures/ui/spring_lock", set: "bonnie" },
-  copyu: { title: "Spring Lock", bg: "textures/ui/copyu", set: "bonnie" },
-  shattered: { title: "Shattered Spring Lock", bg: "textures/ui/shattered_spring_lock", set: "shattered" },
-  fredbear: { title: "Spring Lock Fredbear", bg: "textures/ui/springlock_fredbear", set: "fredbear" },
-  fredbear_second: { title: "Spring Lock Fredbear", bg: "textures/ui/spring_lock_fred_bear_second", set: "fredbear_second" }
+  spring_lock: { title: "Spring Lock", bg: "textures/ui/spring_lock.png", set: "bonnie" },
+  shattered: { title: "Shattered Spring Lock", bg: "textures/ui/shattered_spring_lock.png", set: "shattered" },
+  fredbear: { title: "Spring Lock Fredbear", bg: "textures/ui/springlock_fredbear.png", set: "fredbear" },
+  fredbear_second: { title: "Spring Lock Fredbear", bg: "textures/ui/spring_lock_fred_bear_second.png", set: "fredbear_second" }
 };
 
-const LABELS = S.P.springs.map((_, i) => "Пружина " + (i + 1));
-
-const SUIT_LABEL = "Одеть костюм";
-const BODY_OK = "Вставьте все 6 пружин, затем наденьте костюм.";
-const BODY_ERR = "Ошибка: пружины не готовы";
-
-// ---------- сброс ----------
+const SPRING_LABELS = [
+  "Пружина 1",
+  "Пружина 2",
+  "Пружина 3",
+  "Пружина 4",
+  "Пружина 5",
+  "Пружина 6"
+];
 
 export function springsReset(player) {
   S.setP(player, S.P.springCount, 0);
@@ -35,34 +36,11 @@ export function springsReset(player) {
   for (const key of S.P.springs) S.setP(player, key, false);
 }
 
-// ---------- хелперы ----------
-
-function healCheck(entity) {
-  try {
-    const h = entity.getComponent("health");
-    return h ? h.currentValue : 0;
-  } catch {
-    return 0;
-  }
-}
-
-// Абсолютный HP-порог «сломанности» (доля от max HP, у bear дополнительно brokenHp)
-function brokenThresholdHp(typeId) {
-  if (typeId === S.IDS.bunny) {
-    return ENTITIES.bunny.health * ENTITIES.bunny.brokenThreshold;
-  }
-  const bear = ENTITIES.bear;
-  return Math.min(bear.health * bear.brokenThreshold, bear.brokenHp);
-}
-
 function findNearest(typeId, from, dimension, maxDist) {
   let best = null;
   let bestD = maxDist * maxDist;
   for (const e of dimension.getEntities({ type: typeId, location: from, maxDistance: maxDist })) {
-    const d =
-      (e.location.x - from.x) ** 2 +
-      (e.location.y - from.y) ** 2 +
-      (e.location.z - from.z) ** 2;
+    const d = (e.location.x - from.x) ** 2 + (e.location.y - from.y) ** 2 + (e.location.z - from.z) ** 2;
     if (d <= bestD) {
       bestD = d;
       best = e;
@@ -81,24 +59,25 @@ function killNear(typeId, from, dimension, dist) {
   }
 }
 
-// 4 слота брони по префиксу набора
 function equipSet(player, prefix) {
   S.setArmorSlot(player, "Head", prefix + "_helmet");
   S.setArmorSlot(player, "Chest", prefix + "_chestplate");
   S.setArmorSlot(player, "Legs", prefix + "_leggings");
   S.setArmorSlot(player, "Feet", prefix + "_boots");
+  S.setP(player, S.P.suitOn, true);
+  S.setP(player, S.P.suitSet, prefix);
 }
 
-// Счётчик ударов до поломки костюма (GUI-путь = «ручное» надевание).
-// Бонус из COUNTERS.mask применяется ТОЛЬКО при надевании маской -
-// это делается в suit.js (onMaskUse), а не здесь.
-function suitCounter(setKey) {
-  const range = COUNTERS.manual[setKey];
-  return randInt(range[0], range[1]);
+function healthOf(entity) {
+  try {
+    const h = entity.getComponent("health");
+    return h ? h.currentValue : 0;
+  } catch {
+    return 0;
+  }
 }
 
-// ---------- кнопка «Одеть костюм» ----------
-
+// кнопка «Одеть костюм» (buttonID 0 в оригинале)
 function putOnSuit(player, cfg) {
   const allReady = S.getP(player, S.P.allSpringsReady, false);
   if (!allReady) {
@@ -116,11 +95,10 @@ function putOnSuit(player, cfg) {
 
   const dim = player.dimension;
   const loc = player.location;
-  const setKey = cfg.set === "fredbear_second" ? "fredbear" : cfg.set;
 
-  if (setKey === "bonnie" || setKey === "shattered") {
-    S.setP(player, S.P.countOffHurt, suitCounter(setKey));
-
+  if (cfg.set === "bonnie" || cfg.set === "shattered") {
+    const range = cfg.set === "bonnie" ? COUNTERS.manual.bonnie : COUNTERS.manual.shattered;
+    S.setP(player, S.P.countOffHurt, S.randInt(range[0], range[1]));
     const anchor = findNearest(S.IDS.bunny, loc, dim, MISC.spawnerRadius);
     if (anchor) {
       try {
@@ -130,20 +108,17 @@ function putOnSuit(player, cfg) {
       }
     }
     killNear(S.IDS.bunny, player.location, dim, MISC.killRadius);
-
-    const prefix = setKey === "bonnie" ? S.SETS.bonnie : S.SETS.shattered;
-    equipSet(player, prefix);
+    equipSet(player, cfg.set === "bonnie" ? S.SETS.bonnie : S.SETS.shattered);
     S.playSound(player, S.SOUNDS.takeon, 1, 1);
-    S.setP(player, S.P.suitOn, true);
-    S.setP(player, S.P.suitSet, prefix);
     return;
   }
 
   // fredbear / fredbear_second
-  S.setP(player, S.P.hurtsFredbear, suitCounter(setKey));
-
+  const range = COUNTERS.manual.fredbear;
+  S.setP(player, S.P.hurtsFredbear, S.randInt(range[0], range[1]));
   const anchor = findNearest(S.IDS.bear, loc, dim, MISC.spawnerRadius);
-  const healthy = anchor !== null && healCheck(anchor) >= brokenThresholdHp(S.IDS.bear);
+  // живой (небитый) медведь -> нормальный костюм, иначе кровавый
+  const healthy = anchor !== null && healthOf(anchor) > ENTITIES.bear.brokenHp;
   if (anchor) {
     try {
       player.teleport(anchor.location, { facingLocation: anchor.location });
@@ -152,42 +127,33 @@ function putOnSuit(player, cfg) {
     }
   }
   killNear(S.IDS.bear, player.location, dim, MISC.killRadius);
-
-  const prefix = healthy ? S.SETS.fredbear : S.SETS.bloody;
-  equipSet(player, prefix);
   S.playSound(player, S.SOUNDS.takeon, 1, 1);
-  S.setP(player, S.P.suitOn, true);
-  S.setP(player, S.P.suitSet, prefix);
+  equipSet(player, healthy ? S.SETS.fredbear : S.SETS.bloody);
 }
 
-// ---------- кнопки пружин ----------
-
-const SPRING_TOTAL = S.P.springs.length;
-
+// кнопки пружин 1..6 (buttonID 1..6 в оригинале)
 function clickSpring(player, index) {
   if (!S.getP(player, S.P.allSpringsReady, false)) {
     S.setP(player, S.P.springCount, S.getP(player, S.P.springCount, 0) + 1);
     S.setP(player, S.P.springs[index], true);
-    if (S.getP(player, S.P.springCount, 0) === SPRING_TOTAL) {
+    if (S.getP(player, S.P.springCount, 0) === 6) {
       S.setP(player, S.P.allSpringsReady, true);
     }
   }
-  // пружины 3 и 5 (индексы 2 и 4) могут «выпасть» при клике
+  // пружины 3 и 5 могут «выпасть» при клике (пулы индексов)
   if (index === 2 || index === 4) {
-    const chance = S.getP(player, S.P.chanceOfSpringOff, 0);
+    let chance = S.getP(player, S.P.chanceOfSpringOff, 0);
     if (chance > 0) {
       S.setP(player, S.P.chanceOfSpringOff, chance - 1);
       const pool = index === 2 ? [0, 1, 2] : [0, 1, 3, 5];
-      const pick = pool[randInt(0, pool.length - 1)];
+      const pick = pool[S.randInt(0, pool.length - 1)];
       S.setP(player, S.P.springs[pick], false);
       const count = S.getP(player, S.P.springCount, 0) - 1;
       S.setP(player, S.P.springCount, count);
-      if (count === SPRING_TOTAL - 1) S.setP(player, S.P.allSpringsReady, false);
+      if (count === 5) S.setP(player, S.P.allSpringsReady, false);
     }
   }
 }
-
-// ---------- открытие формы ----------
 
 export async function open(player, key) {
   const cfg = GUI[key];
@@ -198,20 +164,20 @@ export async function open(player, key) {
   form.title(cfg.title);
 
   const showError = S.getP(player, S.P.textIndicator, false);
-  form.body(showError ? BODY_ERR : BODY_OK);
+  form.body(showError ? "Ошибка: пружины не готовы" : "Вставьте все 6 пружин, затем наденьте костюм.");
 
-  // фоновый экран оригинала (метод image может отсутствовать в API)
+  // фоновый экран оригинала (если версия API поддерживает image у формы)
   try {
     form.image({ type: "path", text: cfg.bg });
   } catch {
     /* ignore */
   }
 
-  // index 0 = «Одеть костюм», далее - только невставленные пружины
-  form.button(SUIT_LABEL);
-  for (let i = 0; i < SPRING_TOTAL; i++) {
+  // index 0 = «Одеть костюм», остальные = незасунутые пружины
+  form.button("Одеть костюм");
+  for (let i = 0; i < 6; i++) {
     if (!S.getP(player, S.P.springs[i], false)) {
-      form.button(LABELS[i], SPRING_ICONS[i]);
+      form.button(SPRING_LABELS[i], SPRING_ICONS[i]);
     }
   }
 
@@ -230,7 +196,7 @@ export async function open(player, key) {
 
   // соответствие номера кнопки -> номер пружины
   const visible = [];
-  for (let i = 0; i < SPRING_TOTAL; i++) if (!S.getP(player, S.P.springs[i], false)) visible.push(i);
+  for (let i = 0; i < 6; i++) if (!S.getP(player, S.P.springs[i], false)) visible.push(i);
   const springIndex = visible[res.selection - 1];
   if (springIndex === undefined) return;
 
