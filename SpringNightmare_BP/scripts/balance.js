@@ -89,7 +89,11 @@ export const ENTITIES = {
     meleeSpeed: 0.5, targetRadius: 12, songRadius: 3.5, songTicks: 900,
     songChance: [3, 6], brokenThreshold: 0.5,
     jawDamage: 1.5, jawInterval: 12, jawRadius: 0.3,
-    jawHp: 88, jawHpHold: 89, brokenHp: 90, deathHp: 88
+    // jawHp - порог, ниже которого челюсти разжимаются;
+    // jawHpHold - HP после разжатия (должно быть > jawHp, иначе укус не начнётся);
+    // brokenHp - ниже него текстура «сломанная»;
+    // deathHp = jawHp + 1: иначе после убийства игрока Fredbear больше никогда не укусит
+    jawHp: 88, jawHpHold: 89, brokenHp: 90, deathHp: 89
   },
   ghost: {
     health: 24, attack: 5, movement: 0.26, meleeSpeed: 0.9,
@@ -101,6 +105,21 @@ export const ENTITIES = {
     trackTarget: true
   }
 };
+
+// Нож = выход из челюстей (своя механика, в оригинале её не было).
+// HP «хватки» задаётся в jaws.js как jawHp + gripStrikes * damage -
+// столько ударов ножа нужно, чтобы разжать челюсти.
+export const KNIFE_ESCAPE = {
+  interval: 20,       // тиков между ударами ножа (1 с)
+  damage: 8,          // урона по Fredbear за удар
+  durabilityCost: 30, // прочности ножа за удар
+  gripStrikes: 3,     // ударов до разжатия
+  knockback: 1.5      // блоков отброса игрока
+};
+
+// HP хватки Fredbear в момент начала укуса (вычисляется из jawHp и KNIFE_ESCAPE)
+export const JAW_GRIP_HP =
+  ENTITIES.bear.jawHp + KNIFE_ESCAPE.gripStrikes * KNIFE_ESCAPE.damage;
 
 // Прочее
 export const MISC = {
